@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SysAdmin iOS">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<title>SysAdmin Prep iOS — Подготовка к работе в РФ</title>
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --card-2: #e5e5ea;
+    --nav-bg: rgba(249, 249, 249, 0.88);
+    --border: rgba(60, 60, 67, 0.14);
+    --text: #000000;
+    --text-2: #6c6c70;
+    --accent: #007aff;
+    --accent-soft: rgba(0, 122, 255, 0.12);
+    --green: #34c759;
+    --green-soft: rgba(52, 199, 89, 0.14);
+    --orange: #ff9500;
+    --orange-soft: rgba(255, 149, 0, 0.14);
+    --purple: #af52de;
+    --purple-soft: rgba(175, 82, 222, 0.14);
+    --red: #ff3b30;
+    --code-bg: #1c1c1e;
+    --code-text: #f2f2f7;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+    --mono: "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  body.dark {
+    --bg: #000000;
+    --card: #1c1c1e;
+    --card-2: #2c2c2e;
+    --nav-bg: rgba(28, 28, 30, 0.88);
+    --border: rgba(255, 255, 255, 0.14);
+    --text: #ffffff;
+    --text-2: #98989f;
+    --accent: #0a84ff;
+    --accent-soft: rgba(10, 132, 255, 0.2);
+    --green: #30d158;
+    --green-soft: rgba(48, 209, 88, 0.18);
+    --orange: #ff9f0a;
+    --orange-soft: rgba(255, 159, 10, 0.18);
+    --purple: #bf5af2;
+    --purple-soft: rgba(191, 90, 242, 0.2);
+    --red: #ff453a;
+    --code-bg: #111113;
+    --code-text: #e5e5ea;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Top Header */
+  .topbar {
+    padding: calc(var(--safe-top) + 12px) 16px 12px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+  .topbar h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; }
+  .topbar-sub { font-size: 12px; color: var(--text-2); }
+  .icon-btn {
+    background: var(--card-2);
+    border: none;
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Main Scroll Area */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 16px calc(86px + var(--safe-bottom));
+  }
+
+  /* Search & Filter */
+  .search-wrap { position: relative; margin-bottom: 12px; }
+  .search-input {
+    width: 100%;
+    padding: 10px 14px 10px 36px;
+    border-radius: 12px;
+    border: none;
+    background: var(--card);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-2); font-size: 14px; }
+
+  .seg-control {
+    display: flex;
+    background: var(--card-2);
+    padding: 3px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    gap: 2px;
+  }
+  .seg-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+  /* Stage Cards */
+  .stage-group { margin-bottom: 18px; }
+  .stage-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0 4px 8px;
+  }
+  .stage-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .stage-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .stage-card {
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .task-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    border-bottom: 0.5px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-row:active { background: var(--card-2); }
+
+  .chk {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.15s;
+  }
+  .chk.done { background: var(--green); border-color: var(--green); }
+  .task-info { flex: 1; min-width: 0; }
+  .task-text { font-size: 14.5px; font-weight: 500; line-height: 1.35; color: var(--text); }
+  .task-row.is-done .task-text { color: var(--text-2); text-decoration: line-through; }
+  .task-sub { font-size: 12.5px; color: var(--text-2); margin-top: 3px; line-height: 1.3; }
+  .chev { color: var(--text-2); font-size: 18px; align-self: center; opacity: 0.6; }
+
+  /* Progress Banner */
+  .prog-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .prog-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .prog-pct { font-size: 26px; font-weight: 800; color: var(--accent); }
+  .prog-bar-bg { height: 8px; background: var(--card-2); border-radius: 99px; overflow: hidden; }
+  .prog-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
+
+  /* Bottom Tab Bar */
+  .tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--nav-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    padding: 6px 8px calc(6px + var(--safe-bottom));
+    z-index: 30;
+  }
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .tab-btn .t-ico { font-size: 21px; line-height: 1.1; }
+  .tab-btn.active { color: var(--accent); }
+
+  /* Modal / iOS Sheet */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    background: var(--bg);
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.22s ease-out;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sheet-header {
+    background: var(--card);
+    padding: 14px 16px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sheet-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+  .sheet-close {
+    background: var(--card-2);
+    border: none;
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .sheet-body {
+    padding: 14px 16px calc(24px + var(--safe-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .block {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .block-h {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .block-h.blue { color: var(--accent); }
+  .block-h.purple { color: var(--purple); }
+  .block-h.green { color: var(--green); }
+  .block-h.orange { color: var(--orange); }
+
+  .block ul { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 14px; line-height: 1.48; }
+  .block p { font-size: 14px; line-height: 1.5; }
+
+  .code-box {
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.45;
+    padding: 12px;
+    border-radius: 10px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .copy-btn {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: none;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .primary-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 13px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+  }
+  .primary-btn.done-state { background: var(--green); }
+  .secondary-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--card-2);
+    color: var(--text);
+  }
+
+  /* Interview Cards */
+  .qa-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+  .qa-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .qa-cat { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--purple-soft); color: var(--purple); }
+  .qa-q { font-size: 15.5px; font-weight: 700; line-height: 1.38; margin-bottom: 10px; }
+  .qa-a {
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 11px;
+    border-radius: 10px;
+    background: var(--bg);
+    margin-bottom: 10px;
+    display: none;
+  }
+  .qa-a.show { display: block; }
+  .qa-actions { display: flex; gap: 8px; }
+  .qa-actions button { flex: 1; padding: 9px; border-radius: 10px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    top: calc(var(--safe-top) + 60px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(28,28,30,0.92);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <h1 id="pageTitle">Дорожная карта</h1>
+    <div class="topbar-sub" id="pageSub">Junior SysAdmin (РФ)</div>
+  </div>
+  <button class="icon-btn" id="themeBtn" title="Сменить тему">🌓</button>
+</header>
+
+<main class="content">
+  <!-- TAB 1: ROADMAP -->
+  <section id="tab-roadmap">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="search" class="search-input" id="searchInput" placeholder="Поиск по темам, командам, 1С, AD...">
+    </div>
+    <div class="seg-control" id="filterControl">
+      <button class="seg-btn active" data-filter="all">Все</button>
+      <button class="seg-btn" data-filter="todo">Осталось</button>
+      <button class="seg-btn" data-filter="done">Изучено</button>
+    </div>
+    <div id="roadmapList"></div>
+  </section>
+
+  <!-- TAB 2: CHEATSHEETS -->
+  <section id="tab-cheats" class="hidden">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="search" class="search-input" id="cheatSearch" placeholder="Поиск команды (ip, systemctl, gpresult...)">
+    </div>
+    <div id="cheatList"></div>
+  </section>
+
+  <!-- TAB 3: INTERVIEW -->
+  <section id="tab-interview" class="hidden">
+    <div class="prog-card">
+      <div class="prog-top">
+        <div>
+          <div style="font-size:13px;color:var(--text-2);font-weight:600;">Готовность к собеседованию</div>
+          <div style="font-size:12px;color:var(--text-2);" id="qaStatsText">0 из 20 вопросов</div>
+        </div>
+        <div class="prog-pct" id="qaPct">0%</div>
+      </div>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" id="qaBar" style="width:0%;background:var(--purple);"></div></div>
+    </div>
+    <div id="qaList"></div>
+  </section>
+
+  <!-- TAB 4: PROGRESS -->
+  <section id="tab-progress" class="hidden">
+    <div class="prog-card">
+      <div class="prog-top">
+        <div>
+          <div style="font-size:14px;font-weight:700;">Общий прогресс</div>
+          <div style="font-size:12.5px;color:var(--text-2);" id="totalStatsText">0 из 44 тем</div>
+        </div>
+        <div class="prog-pct" id="totalPct">0%</div>
+      </div>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" id="totalBar" style="width:0%"></div></div>
+    </div>
+
+    <div class="block" style="margin-bottom:14px;">
+      <div class="block-h blue">Прогресс по этапам</div>
+      <div id="stageStats" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <div class="block" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="block-h orange">Резервная копия прогресса</div>
+      <button class="secondary-btn" id="exportBtn">📤 Экспортировать прогресс (JSON)</button>
+      <button class="secondary-btn" id="importBtn">📥 Импортировать прогресс</button>
+      <input type="file" id="importFile" accept=".json" class="hidden">
+      <button class="secondary-btn" id="resetBtn" style="color:var(--red);">🗑 Сбросить весь прогресс</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab-btn active" data-tab="roadmap"><span class="t-ico">🗺️</span><span>Карта</span></button>
+  <button class="tab-btn" data-tab="cheats"><span class="t-ico">⌨️</span><span>Шпаргалки</span></button>
+  <button class="tab-btn" data-tab="interview"><span class="t-ico">🎯</span><span>Интервью</span></button>
+  <button class="tab-btn" data-tab="progress"><span class="t-ico">📊</span><span>Прогресс</span></button>
+</nav>
+
+<!-- Task Detail Sheet -->
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet">
+    <div class="sheet-header">
+      <div class="sheet-title" id="sheetTitle"></div>
+      <button class="sheet-close" id="sheetClose">Закрыть</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Скопировано</div>
+
+<script>
+const STAGES = [{"id": "stage1", "short": "Этап 1", "title": "Железо, Windows и рабочие места", "weeks": "Недели 1–3", "badge": "База", "tasks": [{"id": "s1_1", "text": "Подобрал совместимую сборку ПК (сокет, чипсет, тип ОЗУ, формат SSD M.2 NVMe/SATA, мощность БП)", "summary": "Проверка совместимости всех узлов перед закупкой и сборкой офисного или рабочего ПК.", "theory": ["CPU и материнская плата должны совпадать по сокету (например, LGA1700, AM4, AM5) и поддерживаемой версии BIOS.", "ОЗУ: DDR4 и DDR5 физически несовместимы (разный ключ и напряжение). Проверяйте макс. частоту и XMP/EXPO.", "M.2 слот может поддерживать только NVMe (PCIe), только SATA или оба интерфейса — всегда сверяйтесь со спецификацией платы.", "Мощность БП считают как (TDP CPU + TDP GPU + 70–100 Вт на остальное) × 1.3 для запаса и тихой работы; сертификат минимум 80+ Bronze."], "commands": "# PowerShell: посмотреть текущее железо на Windows-ПК\nGet-CimInstance Win32_Processor | Select Name, NumberOfCores, SocketDesignation\nGet-CimInstance Win32_BaseBoard | Select Manufacturer, Product\nGet-CimInstance Win32_PhysicalMemory | Select Manufacturer, Capacity, Speed, PartNumber\nGet-PhysicalDisk | Select FriendlyName, MediaType, BusType, Size\n", "tips": "На собеседовании часто спрашивают: «Почему новый NVMe M.2 не видится в старом слоте?» — ответ: слот может быть только M.2 SATA, либо в BIOS отключён режим AHCI/NVMe или не инициализирован диск в diskmgmt.msc.", "deep": ["Чипсет материнской платы определяет не только совместимость с поколением CPU, но и количество линий PCIe, портов SATA/M.2 и поддержку разгона ОЗУ. В офисных ПК РФ чаще всего ставят бюджетные чипсеты (H610/B760 для Intel, A520/B550 для AMD) с интегрированной графикой (CPU без индекса F у Intel или с индексом G у AMD).", "Форм-факторы корпусов и плат: ATX, Micro-ATX (mATX — стандарт для офиса), Mini-ITX. Перед закупкой проверяйте, влезет ли плата в корпус и хватит ли длины кабелей БП (особенно 4+4 pin CPU).", "Оперативная память в двухканальном режиме (2 планки в слотах A2+B2) даёт +15–25% к производительности встроенной графики и общей отзывчивости системы. Для офисного ПК в 2026 году минимум — 16 ГБ ОЗУ и SSD NVMe на 512 ГБ."], "example": "Кейс из офиса: бухгалтерии нужно 5 новых ПК под 1С и браузер с 30 вкладками. Выбираете i3-12100/13100 (со встроенным видео), плату H610M с M.2 NVMe, 16 ГБ DDR4 (2×8), SSD 512 ГБ NVMe (с DRAM или хорошим контроллером, не самый дешёвый QLC), БП 450–500 Вт 80+ Bronze (Deepcool/Chieftec/be quiet!)."}, {"id": "s1_2", "text": "Проверил диск и память утилитами диагностики (CrystalDiskInfo, MemTest86), разобрал базовые POST-коды", "summary": "Выявление аппаратных неисправностей диска, ОЗУ и материнской платы до переустановки ОС.", "theory": ["SMART диска (CrystalDiskInfo / smartctl): критичные атрибуты — 05 (Reallocated Sectors Count), C5 (Current Pending Sector), C6 (Uncorrectable Sector), а для SSD — Percentage Used / Wear Leveling.", "ОЗУ: MemTest86 (с загрузочной флешки, 1–4 прохода) или встроенный mdsched.exe. Даже 1 ошибка = битая планка или нестабильный разгон/контакт.", "POST-индикация (EZ Debug LED на плате): CPU -> DRAM -> VGA -> BOOT. Если горит DRAM — протрите контакты ОЗУ ластиком и проверьте планки по одной."], "commands": "# Windows: встроенная проверка памяти (перезагрузит ПК)\nmdsched.exe\n\n# Windows: быстрая проверка статуса SMART и файловой системы\nwmic diskdrive get model,status\nchkdsk C: /f /r\n\n# Linux: проверка SMART через smartmontools\nsudo smartctl -a /dev/nvme0n1\nsudo smartctl -H /dev/sda\n", "tips": "Если ПК не даёт картинку, но вентиляторы крутятся: отключите всё лишнее (диски, USB), оставьте 1 планку ОЗУ в слоте A2 и сбросьте CMOS (батарейка CR2032 на 1–2 мин или перемычка JBAT1).", "deep": ["SMART-диагностика — это самодиагностика контроллера диска. Если растут Reallocated Sectors (05) или Pending Sectors (C5), диск физически деградирует: нужно срочно делать бэкап и менять носитель, даже если Windows ещё загружается.", "Для NVMe SSD смотрите атрибут Percentage Used (износ в %) и Media and Data Integrity Errors (должно быть 0). Температура NVMe выше 70°C вызывает троттлинг и деградацию памяти.", "Звуковые сигналы BIOS (AMI/Award) и светодиоды EZ Debug LED позволяют диагностировать неисправность без монитора. Частая причина «не включается после переезда» — отошла планка ОЗУ или кабель питания 24-pin."], "example": "Кейс: у менеджера компьютер «тормозит и зависает намертво на 30 секунд». Открываете Диспетчер задач → Диск 100% при скорости 0–2 МБ/с → проверяете CrystalDiskInfo → статус «Тревога» (C5 = 16). Диагноз: умирает диск. Клонируете данные на новый SSD через Macrium Reflect/Clonezilla, пока диск ещё читается."}, {"id": "s1_3", "text": "Сделал мультизагрузочную флешку через Ventoy с образами Windows 10/11 и Ubuntu", "summary": "Универсальный инструмент админа: одна флешка с десятком ISO-образов без перезаписи.", "theory": ["Ventoy создаёт скрытый загрузочный EFI-раздел и основной раздел exFAT/NTFS, куда ISO-файлы просто копируются как обычные файлы.", "Для современных ПК выбирайте стиль разделов GPT и включите поддержку Secure Boot (Option -> Secure Boot Support).", "Полезный набор ISO на флешке: Windows 10/11, Ubuntu Server/Desktop, MemTest86, GParted Live / SystemRescue, WinPE (Sergei Strelec / Hiren's BootCD PE)."], "commands": "# Проверка контрольной суммы скачанного ISO (чтобы не словить битый образ)\n# Windows PowerShell:\nGet-FileHash .\\Win11_24H2.iso -Algorithm SHA256\n\n# Linux:\nsha256sum ubuntu-24.04-live-server-amd64.iso\n", "tips": "Если при загрузке с Ventoy появляется синий экран «Verification failed (Security Violation)» — либо выберите Enroll Key from Disk (файл ENROLL_THIS_KEY_IN_MOKMANAGER.cer на флешке), либо временно отключите Secure Boot в UEFI.", "deep": ["Ventoy записывает свой загрузчик на флешку один раз, после чего вы просто копируете любые .iso образы (Windows 10/11, Ubuntu, Astra Linux, MemTest86, Hiren's BootCD PE, Clonezilla) как обычные файлы.", "Важно включить поддержку Secure Boot в настройках Ventoy при установке на флешку (Option → Secure Boot Support), иначе на современных офисных ноутбуках с включённым Secure Boot флешка не загрузится без ручного импорта MOK-ключа.", "Схема разделов флешки: GPT лучше подходит для современных UEFI-систем, MBR — для старых ПК с Legacy BIOS (но Ventoy в режиме MBR+UEFI работает на большинстве машин)."], "example": "Кейс: в парке компании 100 ПК — от старых бухгалтерских на Legacy BIOS до новых ноутбуков на UEFI. Одна флешка Ventoy на 64 ГБ с образами Win10/11, WinPE (Sergei Strelec / Hiren's), Ubuntu Live и MemTest86 закрывает 99% задач выездного админа."}, {"id": "s1_4", "text": "Установил Windows и Linux на один диск (Dual-Boot) в режиме UEFI/GPT без поломки загрузчиков", "summary": "Правильный порядок разметки и работа с EFI System Partition (ESP) и загрузчиком GRUB.", "theory": ["UEFI + GPT поддерживает до 128 разделов и диски >2 ТБ; загрузчики хранятся как файлы .efi на общем разделе FAT32 (ESP, обычно 100–512 МБ).", "Золотое правило Dual-Boot: сначала ставьте Windows (она затирает загрузочную запись), потом сжимайте раздел через diskmgmt.msc и ставьте Linux на неразмеченную область.", "Отключите «Быстрый запуск» (Fast Startup) в Windows, иначе NTFS-раздел останется в состоянии гибернации и Linux не смонтирует его на запись."], "commands": "# Linux: посмотреть и поменять порядок загрузки UEFI\nefibootmgr -v\nsudo efibootmgr -o 0002,0001\n\n# Linux: обновить меню GRUB (чтобы подхватилась Windows)\nsudo update-grub\n\n# Windows (из среды восстановления WinRE): починить загрузчик UEFI\ndiskpart -> list vol -> select vol <EFI> -> assign letter=Z:\nbcdboot C:\\Windows /s Z: /f UEFI\n", "tips": "В Ubuntu 22.04+ os-prober может быть отключён по умолчанию — чтобы GRUB увидел Windows, проверьте GRUB_DISABLE_OS_PROBER=false в /etc/default/grub и выполните sudo update-grub.", "deep": ["UEFI + GPT — современный стандарт разметки. В отличие от MBR (макс. 4 основных раздела и диски до 2 ТБ), GPT поддерживает до 128 разделов и диски любого объёма. Загрузчики всех ОС хранятся в одном разделе EFI System Partition (ESP, FAT32, 100–512 МБ).", "Правильный порядок Dual-Boot: сначала ставится Windows (она создаёт ESP), затем Linux (GRUB2 находит Windows Boot Manager и добавляет его в меню загрузки).", "Если обновление Windows перетёрло порядок загрузки в NVRAM UEFI, загрузчик GRUB не удалился — достаточно в BIOS/UEFI выбрать Ubuntu первым в Boot Order или восстановить через efibootmgr с Live-флешки."], "example": "Кейс: разработчику нужен Windows для 1С/офиса и Ubuntu для Docker. Откусываете 100 ГБ в «Управлении дисками» Windows (не создавая раздел), ставите Ubuntu в неразмеченную область, указывая существующий EFI-раздел без форматирования."}, {"id": "s1_5", "text": "Нашёл и установил отсутствующий драйвер вручную по ID оборудования (VEN/DEV) в Диспетчере устройств", "summary": "Безопасный поиск драйверов без сомнительных драйвер-паков.", "theory": ["Каждое PCI/USB-устройство имеет аппаратный идентификатор: PCI\\VEN_8086&DEV_A123 (VEN = производитель, например 8086 Intel, 10DE NVIDIA, 10EC Realtek; DEV = конкретная модель чипа).", "Алгоритм: Диспетчер устройств (devmgmt.msc) -> устройство с восклицательным знаком -> Свойства -> Сведения -> ИД оборудования.", "Ищите драйвер по VEN/DEV на сайте производителя ноутбука/платы, в Microsoft Update Catalog (catalog.update.microsoft.com) или pcilookup.com."], "commands": "# PowerShell: найти все устройства с ошибками и их HardwareID\nGet-PnpDevice | Where-Object {$_.Status -ne 'OK'} | Select FriendlyName, InstanceId, Status\n\n# Установить драйвер из скачанной распакованной папки (.inf)\npnputil /add-driver C:\\Drivers\\*.inf /subdirs /install\n\n# Сделать бэкап всех текущих драйверов перед переустановкой Windows\ndism /online /export-driver /destination:D:\\DriverBackup\n", "tips": "Команда dism /online /export-driver спасает жизнь при переустановке ОС на редких ноутбуках: сохраните драйверы на флешку заранее, и после чистой установки всё подтянется за минуту.", "deep": ["Каждое PCI/USB устройство имеет уникальный Hardware ID вида PCI\\VEN_8086&DEV_15F3 (VEN — производитель, например 8086 = Intel, 10EC = Realtek, 10DE = NVIDIA; DEV — конкретная модель чипа).", "Никогда не используйте сомнительные «драйвер-паки» с рекламой на корпоративных ПК — это частый источник троянов и синих экранов. Ищите по VEN/DEV на сайте производителя (Intel, Realtek, Lenovo, HP) или в Microsoft Update Catalog (catalog.update.microsoft.com).", "Драйверы подписываются цифровой подписью. Если старый принтер или токен не ставится на Windows 10/11, проверяйте разрядность (x64) и наличие корневых сертификатов."], "example": "Кейс: после переустановки Windows на корпоративном ноутбуке нет Wi-Fi и в Диспетчере устройств висит «Сетевой контроллер» с жёлтым треугольником. Копируете VEN_8086&DEV_2725, находите Intel Wi-Fi 6 AX210, скачиваете драйвер с официального сайта на другом ПК и переносите флешкой."}, {"id": "s1_6", "text": "Разобрал ошибку приложения и сбой системы в Просмотре событий (Event Viewer) и дамп BSOD", "summary": "Поиск первопричины падений Windows и приложений вместо гадания.", "theory": ["Просмотр событий (eventvwr.msc) -> Журналы Windows -> Система (драйверы, диск, питание, сеть) и Приложение (вылеты софта, код исключения 0xc0000005 и т.д.).", "Ключевые Event ID: 41 (Kernel-Power — внезапное выключение/перезагрузка), 6008 (неожиданное завершение работы), 1000 (сбой приложения), 7/51/153 (ошибки диска).", "BSOD-дампы сохраняются в C:\\Windows\\Minidump\\*.dmp. Программа BlueScreenView или WinDbg (!analyze -v) покажет виновный модуль (.sys драйвер)."], "commands": "# PowerShell: последние 20 критических ошибок из журнала System\nGet-WinEvent -FilterHashtable @{LogName='System'; Level=1,2} -MaxEvents 20 |\n  Format-Table TimeCreated, Id, ProviderName, Message -Wrap\n\n# Проверка целостности системных файлов Windows\nDISM /Online /Cleanup-Image /RestoreHealth\nsfc /scannow\n\n# Графический «Монитор стабильности» (очень наглядно для джунов)\nperfmon /rel\n", "tips": "Утилита perfmon /rel строит календарь всех сбоев и обновлений Windows по дням — за 10 секунд видно, после какого именно обновления драйвера начались синие экраны.", "deep": ["Event Viewer (eventvwr.msc) — главный инструмент расследования. Смотрите журналы Windows → «Система» (сбои драйверов, дисков, Kernel-Power ID 41 — внезапное отключение питания) и «Приложение» (падения программ, Event ID 1000).", "BSOD (синий экран) сохраняет минидамп в C:\\Windows\\Minidump\\*.dmp. Утилиты BlueScreenView или WinDbg (!analyze -v) показывают конкретный драйвер (.sys), вызвавший падение ядра.", "Частые коды BSOD: WHEA_UNCORRECTABLE_ERROR (аппаратная ошибка CPU/питания), MEMORY_MANAGEMENT (битая ОЗУ), INACCESSIBLE_BOOT_DEVICE (слетел режим AHCI/RAID или контроллер диска), CRITICAL_PROCESS_DIED."], "example": "Кейс: у директора ПК сам перезагружается раз в день. В Event Viewer видите Kernel-Power 41 (это лишь факт выключения), а за секунду до него — BugCheck 1001. Открываете минидамп в WinDbg — виновник nvlddmkm.sys (драйвер видеокарты). Переустанавливаете драйвер через DDU — проблема решена."}, {"id": "s1_7", "text": "Настроил службы (services.msc), Планировщик задач, локальные политики (gpedit.msc) и базовые правки в реестре", "summary": "Стандартная оснастка управления локальной Windows-машиной.", "theory": ["Службы (services.msc): типы запуска Авто, Авто (отложенный запуск), Вручную, Отключена. Важно смотреть вкладку «Зависимости» и «Восстановление» (перезапуск при сбое).", "Реестр (regedit): HKLM (HKEY_LOCAL_MACHINE) — настройки для всего ПК, HKCU (HKEY_CURRENT_USER) — только для текущего пользователя. Всегда делайте Экспорт ветки перед правкой.", "Локальные политики (gpedit.msc — есть в Pro/Enterprise) задают ограничения и параметры ОС; после правки применяются командой gpupdate /force."], "commands": "# Быстрый запуск оснасток (Win+R):\nservices.msc    # Службы\ntaskschd.msc    # Планировщик задач\ngpedit.msc      # Локальные групповые политики\nlusrmgr.msc     # Локальные пользователи и группы\ncompmgmt.msc    # Управление компьютером (всё в одном)\n\n# PowerShell / CMD: управление службами и политиками\nGet-Service -Name Spooler\nRestart-Service -Name Spooler\ngpupdate /force\ngpresult /r     # Посмотреть, какие политики реально применились\n", "tips": "В Планировщике задач для админских скриптов ставьте «Выполнять вне зависимости от регистрации пользователя» и галочку «Выполнять с наивысшими правами».", "deep": ["Службы Windows (services.msc) работают в фоне под учётками SYSTEM, Local Service или доменным аккаунтом. Тип запуска: Автоматически, Вручную, Отключена. Зависимости служб важны: если остановлен RPC, ляжет половина системы.", "Реестр Windows (regedit) состоит из 5 ветвей: HKLM (настройки всего ПК), HKCU (текущего пользователя), HKCR (ассоциации файлов). Перед правкой всегда делайте экспорт ветки (.reg).", "Локальные групповые политики (gpedit.msc) есть только в Windows Pro/Enterprise (в Home отсутствуют). В домене настройки доменных GPO (Active Directory) перезаписывают локальные политики."], "example": "Кейс: нужно настроить автоматический бэкап папки с документами каждый день в 20:00. Создаёте задачу в Планировщике задач (taskschd.msc) с триггером по расписанию, флагом «Выполнять для всех пользователей» и запуском PowerShell-скрипта."}, {"id": "s1_8", "text": "Подключил сетевой принтер по IP, установил драйвер и отработал сброс зависшей очереди печати (Spooler)", "summary": "Классика Helpdesk: 30% тикетов в офисе связаны с принтерами и МФУ.", "theory": ["Всегда назначайте офисному принтеру статический IP или DHCP-резервацию по MAC, иначе после перезагрузки роутера печать отвалится у всего отдела.", "При добавлении принтера в Windows выбирайте «Стандартный порт TCP/IP» (порт 9100 RAW), а НЕ WSD-порт — WSD постоянно «теряет» принтер.", "Если документ завис в состоянии «Удаление...», нужно остановить службу Print Spooler, очистить папку очереди и запустить службу снова."], "commands": "# CMD (от имени администратора): жёсткий сброс очереди печати\nnet stop spooler\ndel /Q /F %systemroot%\\System32\\spool\\PRINTERS\\*.*\nnet start spooler\n\n# PowerShell: проверить доступность принтера по сети и порту RAW 9100\nTest-NetConnection 192.168.1.50 -Port 9100\nGet-Printer | Select Name, DriverName, PortName, PrinterStatus\nGet-PrintJob -PrinterName \"HP_Office\" | Remove-PrintJob\n", "tips": "Для корпоративных принтеров HP/Kyocera/Xerox часто лучше использовать универсальный драйвер (Universal Print Driver PCL6) вместо «домашнего» комбайна на 400 МБ.", "deep": ["В офисе принтеры лучше подключать по статическому IP-адресу (Standard TCP/IP Port, протокол RAW порт 9100), а не через WSD-порт! WSD часто «отваливается» после перезагрузки принтера или смены IP по DHCP.", "Служба «Диспетчер печати» (Spooler) хранит задания в папке C:\\Windows\\System32\\spool\\PRINTERS. Если документ «завис» и не удаляется, нужно остановить службу, очистить эту папку и запустить службу снова.", "Для больших офисов принтеры разворачивают на принт-сервере (Windows Server) и подключают пользователям автоматически через GPO."], "example": "Кейс: бухгалтер кричит «принтер не печатает, 15 документов висят в очереди!». Подключаетесь удалённо, выполняете net stop spooler, удаляете файлы из spool\\PRINTERS, делаете net start spooler и проверяете пинг до IP принтера."}, {"id": "s1_9", "text": "Устранил типовые проблемы офисного ПО (сброс кэша/лицензий MS Office, шрифты, ошибки запуска Adobe/Figma)", "summary": "Быстрый ремонт пользовательского софта без полной переустановки Windows.", "theory": ["MS Office: 1) запуск в безопасном режиме (winword /safe) отсекает битые надстройки; 2) «Быстрое восстановление» / «Восстановление по сети» в Панели управления; 3) сброс залипших токенов входа через Диспетчер учётных данных.", "Figma / Electron-приложения: при белом экране или зависании чаще всего помогает очистка кэша в %AppData%\\Figma или отключение аппаратного ускорения GPU.", "Шрифты: корпоративные шрифты нужно устанавливать «Для всех пользователей» (ПКМ -> Установить для всех пользователей), иначе они попадут в %LocalAppData% и другие учётки их не увидят."], "commands": "# MS Office: запуск без надстроек и проверка статуса лицензии\nwinword /safe\nexcel /safe\ncscript \"C:\\Program Files\\Microsoft Office\\Office16\\OSPP.VBS\" /dstatus\n\n# Очистка кэша Figma (PowerShell)\nStop-Process -Name Figma -Force -ErrorAction SilentlyContinue\nRemove-Item \"$env:APPDATA\\Figma\\Cache\" -Recurse -Force -ErrorAction SilentlyContinue\n\n# Открыть Диспетчер учётных данных (сброс сохранённых паролей Office/сетевых папок)\ncontrol /name Microsoft.CredentialManager\n", "tips": "Если Adobe/Figma падает сразу при открытии на ноутбуке с двумя видеокартами — обновите драйверы и встройки (Intel/AMD), и дискретной карты, либо переключите графический процессор в Настройках графики Windows.", "deep": ["Проблемы MS Office/Outlook чаще всего связаны с повреждённым профилем (.ost файл переполнен — лимит 50 ГБ), зависшими надстройками (COM Add-ins) или кэшем учётных данных в Диспетчере учётных данных Windows.", "Запуск Office в безопасном режиме (winword /safe, excel /safe, outlook /safe) мгновенно позволяет понять, виновата ли сторонняя надстройка.", "В России часто встречаются проблемы со шрифтами (отсутствует ГОСТовский шрифт или корпоративный шрифт в макетах) и конфликтами версий (например, 32-битный Office и 64-битный плагин)."], "example": "Кейс: у сотрудника Outlook не принимает почту и пишет «Достигнут максимальный размер файла данных». Архивируете старые письма в локальный .pst или увеличиваете лимит в реестре (MaxLargeFileSize), после чего пересоздаёте .ost."}, {"id": "s1_10", "text": "Собрал шаблон таблицы инвентаризации техники (серийный номер, инвентарный номер, владелец, гарантия) и изучил интерфейс Snipe-IT или GLPI", "summary": "Порядок в активах: админ всегда знает, где какой ноутбук, монитор и лицензия.", "theory": ["Обязательные поля карточки актива: Инвентарный номер (наклейка/QR), Категория, Производитель/Модель, Серийный номер (S/N), Статус (Выдан / На складе / В ремонте / Списан), Владелец (ФИО + отдел), Дата покупки, Окончание гарантии, Поставщик/Счёт.", "Snipe-IT — популярная бесплатная open-source система учёта IT-активов и лицензий (удобно разворачивается в Docker). GLPI — комбайн «инвентаризация + Service Desk (тикеты) + автосбор через GLPI Agent».", "При выдаче техники сотруднику оформляется акт приёма-передачи с серийным номером и комплектацией (ноутбук + ЗУ + мышь)."], "commands": "# PowerShell: быстро вытащить серийник ПК, модель и серийники мониторов\nGet-CimInstance Win32_BIOS | Select SerialNumber\nGet-CimInstance Win32_ComputerSystem | Select Manufacturer, Model, UserName\nGet-CimInstance WmiMonitorID -Namespace root\\wmi |\n  ForEach-Object { [System.Text.Encoding]::ASCII.GetString($_.SerialNumberID).Trim([char]0) }\n", "tips": "Сделайте простую таблицу в Excel/Google Sheets с выпадающими списками статусов — а затем автоматизируйте сбор данных со станций своим PowerShell-скриптом из Этапа 4.", "deep": ["Учёт активов (ITAM) — показатель зрелости сисадмина. Без инвентаризации вы не знаете, где какой ноутбук, когда истекает гарантия и сколько лицензий нужно докупить.", "GLPI + агент FusionInventory/GLPI Agent автоматически собирает с каждого ПК модель, серийный номер, CPU, RAM, диски, установленное ПО и привязывает к пользователю. Плюс в GLPI встроен HelpDesk (система тикетов).", "В маленьких компаниях начинают с аккуратной таблицы (инв. номер, серийник, ФИО, отдел, дата покупки, характеристики, история ремонтов) и постепенно мигрируют в Snipe-IT или GLPI."], "example": "Кейс: на собеседовании спрашивают «Как вы будете вести учёт 50 рабочих мест?». Отвечаете: «Разверну GLPI с агентом через GPO для автосбора железа и ПО, а для выдачи техники введу акты приёма-передачи с серийными номерами»."}]}, {"id": "stage2", "short": "Этап 2", "title": "Сети, диагностика, VPN и оборудование", "weeks": "Недели 4–6", "badge": "Важно", "tasks": [{"id": "s2_1", "text": "Уверенно объясняю разницу моделей OSI и TCP/IP, отличия TCP от UDP и порты базовых сервисов (22, 53, 80, 443, 445, 3389)", "summary": "Фундаментальный язык сетевого инженера — спрашивают на 95% собеседований.", "theory": ["OSI (7 уровней): 1-Физический (кабель, бит) -> 2-Канальный (MAC, свитч, кадр) -> 3-Сетевой (IP, роутер, пакет) -> 4-Транспортный (TCP/UDP, порт) -> 5-Сеансовый -> 6-Представления -> 7-Прикладной (HTTP, DNS, SSH).", "TCP/IP (4 уровня): Канальный (L1+L2), Интернет (L3), Транспортный (L4), Прикладной (L5–L7).", "TCP: с установлением соединения (3-way handshake: SYN -> SYN-ACK -> ACK), гарантирует доставку и порядок пакетов. UDP: без соединения, быстрее и легче (DNS, VoIP, видео, WireGuard).", "Обязательные порты: 22 (SSH), 25/587 (SMTP), 53 (DNS UDP/TCP), 67/68 (DHCP), 80 (HTTP), 123 (NTP), 389/636 (LDAP/LDAPS), 443 (HTTPS), 445 (SMB), 3389 (RDP)."], "commands": "# Посмотреть, какие порты сейчас слушает компьютер\n# Windows:\nnetstat -ano | findstr LISTENING\n# Linux:\nss -tulnp\n", "tips": "Запомните простую связку: свитч работает на L2 по MAC, роутер на L3 по IP, файрвол чаще всего на L3/L4 по IP+порту, а Nginx/Proxy на L7 по HTTP-заголовкам.", "deep": ["Модель OSI (7 уровней: Физический → Канальный (MAC, Switch) → Сетевой (IP, Router) → Транспортный (TCP/UDP, порты) → Сеансовый → Представления → Прикладной (HTTP, DNS, SMB)). В реальной практике используют стек TCP/IP (4 уровня).", "TCP — протокол с установлением соединения (тройное рукопожатие: SYN → SYN-ACK → ACK), гарантией доставки и контролем порядка пакетов (HTTP, SSH, RDP, SMB). UDP — без установления соединения, быстрее, но без гарантии доставки (DNS, DHCP, VoIP, видеозвонки, WireGuard).", "Обязательные порты для собеседования: 21 (FTP), 22 (SSH), 25/465/587 (SMTP), 53 (DNS TCP/UDP), 67/68 (DHCP), 80 (HTTP), 110/995 (POP3), 143/993 (IMAP), 389/636 (LDAP/LDAPS), 443 (HTTPS), 445 (SMB), 3389 (RDP), 5432 (PostgreSQL), 1433 (MS SQL)."], "example": "Кейс: почему в Zoom/Телемосте при плохом интернете пропадает звук, но звонок не зависает в буферизации? Потому что видео/голос идут по UDP — потерянные пакеты просто отбрасываются, а не переотправляются заново, как в TCP."}, {"id": "s2_2", "text": "Рассчитываю диапазон адресов, маску и шлюз для подсетей /24, /25, /26, /30 без калькулятора", "summary": "Быстрый счёт IPv4-подсетей в уме для настройки роутеров, VLAN и ответов на интервью.", "theory": ["Формула числа хостов: 2^(32 - префикс) - 2 (вычитаем адрес сети — первый, и broadcast — последний).", "/24 (255.255.255.0): 256 адресов, 254 хоста. Пример: 192.168.1.0/24 -> хосты .1–.254, broadcast .255.", "/25 (255.255.255.128): 128 адресов, 126 хостов (делит /24 пополам: .0–.127 и .128–.255).", "/26 (255.255.255.192): 64 адреса, 62 хоста (четверти: .0, .64, .128, .192).", "/30 (255.255.255.252): 4 адреса, 2 хоста (используется для point-to-point линков между двумя роутерами).", "Приватные диапазоны (RFC 1918): 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. APIPA (когда нет DHCP): 169.254.0.0/16."], "commands": "# Быстрая проверка в Linux через утилиту ipcalc (sudo apt install ipcalc)\nipcalc 192.168.10.65/26\n\n# Быстрая проверка в Python (одной строкой)\npython3 -c \"import ipaddress; n=ipaddress.ip_network('192.168.10.65/26', strict=False); print(n, n.netmask, n.broadcast_address, n.num_addresses-2)\"\n", "tips": "Если на ПК адрес 169.254.x.x — это значит, что компьютер не получил ответ от DHCP-сервера (проверьте кабель, VLAN или сам DHCP-сервер).", "deep": ["IPv4-адрес состоит из 32 бит (4 октета по 8 бит). Маска подсети (например, /24 = 255.255.255.0) отделяет адрес сети от адреса хоста.", "Формула количества доступных хостов в подсети: 2^(32 - маска) - 2 (вычитаем адрес сети — первый адрес, и широковещательный broadcast — последний адрес).", "Быстрая шпаргалка: /24 = 256 адресов (254 хоста, шаг 256); /25 = 128 (126 хостов, .128); /26 = 64 (62 хоста, .192); /27 = 32 (30 хостов, .224); /28 = 16 (14 хостов, .240); /30 = 4 (2 хоста, .252 — для линков точка-точка между роутерами)."], "example": "Кейс на собеседовании: «Дана сеть 192.168.10.64/26. Назовите маску, диапазон хостов и broadcast». Ответ: /26 → 64 адреса, маска 255.255.255.192, сеть .64, хосты .65–.126, broadcast .127."}, {"id": "s2_3", "text": "Пошагово объясняю работу DHCP (DORA), DNS (записи A, CNAME, MX, TXT), ARP, NAT и кодов ответа HTTP (2xx–5xx)", "summary": "Ключевые сетевые механизмы, без которых не откроется ни один сайт.", "theory": ["DHCP (DORA): 1) Discover (клиент кричит broadcast «кто раздаёт IP?»), 2) Offer (сервер предлагает IP+маску+шлюз+DNS), 3) Request (клиент подтверждает выбор), 4) Acknowledge (сервер закрепляет аренду).", "DNS-записи: A (домен -> IPv4), AAAA (домен -> IPv6), CNAME (псевдоним домена на другой домен), MX (почтовые серверы), TXT (подтверждение владения, SPF/DKIM/DMARC), PTR (обратная запись IP -> имя).", "ARP: переводит известный IP внутри локальной сети в MAC-адрес устройства.", "NAT (SNAT/MASQUERADE): подменяет частные IP локальной сети на один «белый» IP роутера при выходе в интернет. DNAT (Port Forwarding) — проброс входящего порта на внутренний сервер.", "HTTP-коды: 200 OK, 301/302 Redirect, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 500 Internal Server Error, 502 Bad Gateway (бэкенд за Nginx упал), 504 Gateway Timeout."], "commands": "# Обновить DHCP-аренду в Windows\nipconfig /release && ipconfig /renew\n# Очистить локальный DNS-кэш Windows\nipconfig /flushdns\n\n# Проверить разные типы DNS-записей\nnslookup -type=MX gmail.com\ndig +short A google.com\ndig +short TXT google.com\n", "tips": "Классический вопрос: «Что происходит, когда вы вводите google.com в браузере?» — Ответ: кэш браузера/ОС -> файл hosts -> DNS-запрос -> ARP до шлюза -> TCP 3-way handshake -> TLS handshake -> HTTP GET -> ответ 200 OK.", "deep": ["DHCP работает по циклу DORA (UDP 67/68): Discover (широковещательный поиск сервера) → Offer (предложение IP) → Request (подтверждение выбора) → Acknowledge (выдача IP, маски, шлюза, DNS и времени аренды Lease Time). Если DHCP недоступен, Windows назначает APIPA-адрес 169.254.x.x.", "DNS переводит имена в IP. Типы записей: A (IPv4), AAAA (IPv6), CNAME (псевдоним), MX (почтовые серверы с приоритетом), PTR (обратная запись IP → имя, критична для почты!), TXT (SPF/DKIM/DMARC, верификация домена), NS (авторитетные DNS-серверы).", "ARP (Address Resolution Protocol) находит MAC-адрес устройства по его IP внутри локального сегмента (L2). NAT (Network Address Translation) транслирует приватные адреса (RFC 1918: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) в публичный IP для выхода в интернет."], "example": "Кейс: у пользователя IP-адрес 169.254.45.12 и нет интернета. Вы сразу понимаете: ПК не получил ответ от DHCP-сервера (либо кабель/порт в неверном VLAN, либо закончился пул адресов на DHCP-сервере, либо упала служба DHCP)."}, {"id": "s2_4", "text": "Отработал алгоритм диагностики сети через ping, tracert/traceroute, nslookup/dig, ipconfig/ip a, arp -a, ss/netstat, Test-NetConnection", "summary": "Пошаговый чек-лист поиска сетевой поломки от кабеля до конкретного порта.", "theory": ["Шаг 1 (Интерфейс и IP): есть ли линк, валидный ли IP (не 169.254.x.x), указан ли шлюз и DNS.", "Шаг 2 (Шлюз): ping <IP_шлюза>. Нет ответа -> проблема локальная (кабель, свитч, VLAN, arp -a).", "Шаг 3 (Интернет по IP): ping 8.8.8.8. Шлюз пингуется, 8.8.8.8 нет -> проблема на роутере/NAT/у провайдера (смотрим tracert 8.8.8.8).", "Шаг 4 (DNS): ping ya.ru или nslookup ya.ru. Если 8.8.8.8 пингуется, а по имени нет -> сломан DNS.", "Шаг 5 (Конкретный порт): ping может быть запрещён файрволом, поэтому доступность сервиса проверяйте именно по TCP-порту!"], "commands": "# Windows: полный диагностический набор\nipconfig /all\narp -a\nroute print\nping 192.168.1.1\nping 8.8.8.8\ntracert -d 8.8.8.8\nnslookup corp.local\nTest-NetConnection corp.local -Port 443\n\n# Linux: аналоги\nip a && ip r\nip neigh\ntraceroute -n 8.8.8.8\nnc -zv corp.local 443\n", "tips": "Всегда проверяйте файл hosts (C:\\Windows\\System32\\drivers\\etc\\hosts или /etc/hosts) и системные настройки Proxy — забытые записи там часто «ломают» один конкретный сайт.", "deep": ["Диагностика сети всегда идёт по уровням модели OSI снизу вверх (от физического к прикладному): 1) Линк на сетевой карте/кабель (L1) → 2) Есть ли IP/маска/шлюз (ipconfig /all или ip a) → 3) Пинг своего шлюза (проверка L2/L3 внутри офиса) → 4) Пинг внешнего IP (8.8.8.8 — проверка маршрутизации и NAT) → 5) Пинг/nslookup доменного имени (проверка DNS) → 6) Проверка конкретного TCP-порта (Test-NetConnection или nc -zv).", "Важно помнить: если ping не проходит, это не всегда значит, что сервер упал — ICMP может быть просто закрыт фаерволом! Поэтому для проверки доступности сервиса всегда тестируйте его TCP-порт (например, 443 или 3389)."], "example": "Кейс: «Не открывается сайт 1c.company.ru». Пингуете 8.8.8.8 — ок. Делаете nslookup 1c.company.ru — получаете IP 10.0.5.20. Проверяете Test-NetConnection 10.0.5.20 -Port 443 — False. Значит, DNS работает, но либо упал веб-сервер, либо порт 443 закрыт фаерволом."}, {"id": "s2_5", "text": "Умею с помощью вкладки Network в браузере и curl отделить проблему сети от ошибки на стороне веб-сервиса", "summary": "Понимание, куда передавать тикет: чинить сеть у юзера или писать разработчикам/DevOps.", "theory": ["DevTools (F12 -> вкладка Network -> Preserve log + Disable cache): смотрите колонку Status и вкладку Timing.", "ERR_NAME_NOT_RESOLVED = DNS; ERR_CONNECTION_TIMED_OUT = файрвол/маршрут/сервер выключен; ERR_CONNECTION_REFUSED = сервер доступен, но порт закрыт/сервис не слушает; ERR_CERT_DATE_INVALID = просрочен SSL-сертификат.", "Если сервер вернул HTTP 500/502/503/504 — сеть до сервера работает, проблема на стороне веб-сервера или приложения."], "commands": "# Подробный запрос: видно DNS, IP, TLS-сертификат, заголовки и код ответа\ncurl -Iv https://example.com\n\n# Замерить время каждого этапа (DNS, TCP, TLS, первый байт)\ncurl -o /dev/null -s -w \"DNS: %{time_namelookup}s | TCP: %{time_connect}s | TLS: %{time_appconnect}s | TTFB: %{time_starttransfer}s | Code: %{http_code}\\n\" https://example.com\n\n# Проверить дату окончания SSL-сертификата\necho | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -noout -dates\n", "tips": "Если в браузере ошибка, а curl с этого же ПК возвращает 200 OK — виноваты кэш браузера, расширения (AdBlock/VPN) или прокси внутри браузера.", "deep": ["Вкладка Network в DevTools (F12) показывает каждый HTTP-запрос браузера: DNS Lookup, TCP Connect, TLS Handshake, TTFB (время ожидания ответа сервера) и HTTP-статус.", "Коды HTTP: 200 OK, 301/302 (редирект), 400 (ошибка запроса), 401/403 (нет авторизации/прав), 404 (не найдено), 500 (ошибка кода на сервере), 502 Bad Gateway (бэкенд не ответил Nginx), 503 (перегружен), 504 Gateway Timeout (бэкенд думал слишком долго).", "curl -Iv https://site.ru позволяет увидеть TLS-сертификат, заголовки ответа и редиректы прямо из консоли сервера."], "example": "Кейс: пользователь жалуется «У меня интернет сломался, CRM не работает!». Открываете F12 → Network → видите статус 502 Bad Gateway. Объясняете, что сеть в порядке, а упал бэкенд-сервис CRM — передаёте тикет разработчикам/серверным админам."}, {"id": "s2_6", "text": "Объясняю разницу между VPN (L2/L3) и Proxy (HTTP/SOCKS5), протоколами OpenVPN, WireGuard и IPsec, а также Split Tunneling", "summary": "Как корпоративные пользователи безопасно работают удалённо.", "theory": ["Proxy работает на уровне приложений (L5–L7: HTTP/HTTPS или SOCKS5) — через него идёт только та программа, в которой указан прокси, трафик часто не шифруется до самого прокси.", "VPN создаёт виртуальный сетевой интерфейс на уровне ОС (L2 TAP или L3 TUN) и шифрует весь или выбранный трафик по таблице маршрутизации.", "WireGuard: современный, минималистичный, работает в ядре Linux по UDP, очень быстрый, авторизация по парам ключей (Public/Private). OpenVPN: гибкий (TCP или UDP, сертификаты PKI), легче обходит жёсткие файрволы на TCP 443. IPsec/L2TP/IKEv2: стандарт для туннелей между офисами (Site-to-Site).", "Split Tunneling (раздельное туннелирование): в VPN заворачиваются только корпоративные подсети (например, 10.10.0.0/16), а YouTube и обычный интернет идут мимо офисного канала."], "commands": "# В WireGuard Split Tunneling задаётся одной строкой в конфиге клиента:\n[Peer]\nAllowedIPs = 10.10.0.0/16, 192.168.50.0/24   # Только корпоративные сети\n# Вместо AllowedIPs = 0.0.0.0/0 (весь трафик через VPN)\n\n# Проверить таблицу маршрутов после подключения VPN (Windows / Linux)\nroute print -4\nip route show\n", "tips": "Если после подключения VPN у сотрудника пропал интернет — проверьте, что в конфиге прописан рабочий DNS и на сервере включён NAT (MASQUERADE) для подсети VPN.", "deep": ["VPN создаёт зашифрованный туннель на уровне ОС (L2/L3), заворачивая весь трафик или только нужные подсети (Split Tunneling). Proxy (HTTP/SOCKS5) работает на уровне конкретного приложения (браузера) и сам по себе не всегда шифрует трафик.", "Сравнение протоколов: WireGuard — работает в ядре Linux, минимальный оверхед, мгновенный роуминг (UDP), идеален для офисов и удалёнщиков. OpenVPN — гибкий, работает по TCP/UDP, легко настраивается с сертификатами, но медленнее. IPsec (IKEv2/L2TP) — корпоративный стандарт для Site-to-Site туннелей между филиалами (MikroTik ↔ Cisco/UserGate).", "Split Tunneling (раздельное туннелирование): трафик к офисным подсетям (например, 10.10.0.0/16) идёт через VPN, а YouTube и обычный интернет — напрямую через провайдера пользователя, не забивая офисный канал."], "example": "Кейс: 40 сотрудников на удалёнке жалуются на медленный интернет при включённом VPN. Настраиваете Split Tunneling (в WireGuard прописываете AllowedIPs = 10.10.0.0/16 вместо 0.0.0.0/0) — нагрузка на офисный роутер падает в 5 раз."}, {"id": "s2_7", "text": "Поднял WireGuard- или OpenVPN-сервер на Linux-ВМ и подключил к нему клиент на Windows", "summary": "Полный практический цикл настройки VPN: ключи, интерфейс, форвардинг, NAT и клиент.", "theory": ["На сервере нужно: 1) установить wireguard; 2) сгенерировать ключи сервера и клиента; 3) создать /etc/wireguard/wg0.conf; 4) включить IP-форвардинг в ядре; 5) открыть UDP-порт (обычно 51820) в файрволе и настроить NAT.", "Частая ошибка: забывают включить net.ipv4.ip_forward=1 — тогда сам сервер пингуется, а сеть за ним недоступна.", "Проверка: команда wg show на сервере должна показывать ненулевой latest handshake и счётчики transfer (received/sent)."], "commands": "# 1. Установка и генерация ключей на Ubuntu\nsudo apt update && sudo apt install -y wireguard\nwg genkey | tee server_private.key | wg pubkey > server_public.key\nwg genkey | tee client_private.key | wg pubkey > client_public.key\n\n# 2. Включить маршрутизацию пакетов (IP forwarding)\necho 'net.ipv4.ip_forward=1' | sudo tee -a /etc/sysctl.conf && sudo sysctl -p\n\n# 3. Пример /etc/wireguard/wg0.conf на сервере (eth0 заменить на ваш интерфейс из ip a)\n[Interface]\nAddress = 10.8.0.1/24\nListenPort = 51820\nPrivateKey = <SERVER_PRIVATE_KEY>\nPostUp = iptables -A FORWARD -i wg0 -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE\nPostDown = iptables -D FORWARD -i wg0 -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE\n\n[Peer]\nPublicKey = <CLIENT_PUBLIC_KEY>\nAllowedIPs = 10.8.0.2/32\n\n# 4. Запуск и проверка\nsudo systemctl enable --now wg-quick@wg0\nsudo wg show\n", "tips": "Если handshake не появляется — проверьте, что UDP 51820 открыт в ufw/iptables на сервере и проброшен на роутере, а на Windows-клиенте добавлен PersistentKeepalive = 25.", "deep": ["В WireGuard каждый узел имеет пару ключей (PrivateKey и PublicKey). Сервер не хранит сессий в привычном виде — он просто сопоставляет PublicKey клиента с разрешёнными IP (AllowedIPs).", "Чтобы клиент мог ходить через VPN-сервер в локальную сеть или интернет, на сервере Linux обязательно нужно включить маршрутизацию пакетов (net.ipv4.ip_forward=1 в /etc/sysctl.conf) и настроить NAT (MASQUERADE в iptables/nftables)."], "example": "Кейс: вы подняли WireGuard, туннель установился (рукопожатие есть), но пинг до офисного сервера не идёт. Проверяете sysctl net.ipv4.ip_forward — там 0. Включаете форвардинг и добавляете правило PostUp iptables MASQUERADE — доступ появляется."}, {"id": "s2_8", "text": "Собрал в Cisco Packet Tracer или на виртуальном MikroTik CHR сеть с двумя подсетями, маршрутизацией, DHCP и пробросом портов (Port Forwarding)", "summary": "Реальный опыт настройки маршрутизатора, который ценят в любой офисной вакансии.", "theory": ["Схема лаборатории: WAN (эмуляция интернета) -> Роутер -> LAN1 (192.168.10.0/24 — офис) и LAN2 (192.168.20.0/24 — серверы/гости).", "На роутере: назначаем IP на интерфейсы, поднимаем DHCP-пулы с указанием Gateway и DNS, настраиваем Masquerade (NAT) в сторону WAN и DST-NAT (проброс порта, например внешнего 8080 на внутренний 192.168.20.10:80).", "MikroTik CHR бесплатно скачивается в виде OVA/VDI образа для VirtualBox и управляется через WinBox."], "commands": "# Пример команд MikroTik RouterOS (Terminal в WinBox):\n/ip address add address=192.168.10.1/24 interface=ether2\n/ip address add address=192.168.20.1/24 interface=ether3\n\n# NAT (выход в интернет через WAN ether1)\n/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade\n\n# Port Forwarding (внешний 8080 -> внутренний сервер 192.168.20.10:80)\n/ip firewall nat add chain=dstnat in-interface=ether1 protocol=tcp dst-port=8080 \\\n  action=dst-nat to-addresses=192.168.20.10 to-ports=80\n\n# Проверка таблицы маршрутов и активных аренд DHCP\n/ip route print\n/ip dhcp-server lease print\n", "tips": "При тестировании проброса портов изнутри локальной сети учитывайте, что без Hairpin NAT обращение к внешнему IP изнутри может не сработать — проверяйте с внешнего интерфейса (WAN-клиента).", "deep": ["MikroTik RouterOS — де-факто стандарт в малом и среднем бизнесе РФ (соотношение цена/возможности). Умение настроить базовый MikroTik (WinBox, NAT, DHCP, Firewall, VPN, VLAN) — огромный плюс в резюме джуна.", "Port Forwarding (DNAT — Destination NAT): перенаправляет входящий трафик с внешнего белого IP роутера (например, порт 8443) на внутренний сервер (192.168.1.50:443). Никогда не пробрасывайте RDP (3389) напрямую в интернет — только через VPN!", "Статическая маршрутизация нужна, когда между двумя сетями стоит роутер: ему нужно явно указать, через какой шлюз (next-hop) доступна удалённая подсеть."], "example": "Кейс: в офисе два отдела — Офис (192.168.10.0/24) и Гостевой Wi-Fi (192.168.20.0/24). В MikroTik создаёте два пула DHCP и правило Firewall Forward: drop трафик из 192.168.20.0/24 в 192.168.10.0/24, чтобы гости не видели офисные серверы."}, {"id": "s2_9", "text": "Понимаю отличие коммутатора (L2) от маршрутизатора (L3) и принцип работы VLAN", "summary": "Сегментация офисной сети: как отделить бухгалтерию, серверы и гостевой Wi-Fi.", "theory": ["Коммутатор (Switch, L2) соединяет устройства внутри одной подсети. Он учит MAC-адреса на портах (таблица CAM) и отправляет кадр только в нужный порт (кроме broadcast).", "Маршрутизатор (Router, L3) соединяет РАЗНЫЕ подсети, принимает решения по таблице маршрутизации (IP), делает NAT и ограничивает широковещательный трафик (broadcast domain).", "VLAN (IEEE 802.1Q) логически режет один физический свитч на несколько изолированных сетей (например, VLAN 10 — офис, VLAN 20 — Wi-Fi гости, VLAN 30 — принтеры/IP-телефоны).", "Access-порт: к нему подключается ПК/принтер, трафик идёт без тега (untagged). Trunk-порт: соединяет свитч со свитчом или роутером, передаёт несколько VLAN сразу с меткой 802.1Q (tagged)."], "commands": "# Пример настройки портов на Cisco IOS (в Packet Tracer):\nenable\nconfigure terminal\nvlan 10\n name OFFICE\nvlan 20\n name GUEST\ninterface FastEthernet0/1\n switchport mode access\n switchport access vlan 10\ninterface GigabitEthernet0/1\n switchport mode trunk\n switchport trunk allowed vlan 10,20\nend\nshow vlan brief\n", "tips": "Чтобы устройства из VLAN 10 и VLAN 20 могли общаться друг с другом, нужен L3-маршрутизатор (схема Router-on-a-Stick с сабинтерфейсами или L3-коммутатор с SVI).", "deep": ["Коммутатор (Switch, L2) пересылает кадры внутри одной сети на основе таблицы MAC-адресов (CAM-таблица). Маршрутизатор (Router, L3) пересылает пакеты между разными IP-подсетями на основе таблицы маршрутизации.", "VLAN (802.1Q) позволяет логически разделить один физический коммутатор на несколько изолированных сетей (например, VLAN 10 — бухгалтерия, VLAN 20 — серверы, VLAN 30 — IP-телефония, VLAN 40 — гостевой Wi-Fi).", "Типы портов: Access-порт подключает конечное устройство (ПК/принтер) и передаёт нетегированный трафик одного VLAN. Trunk-порт соединяет коммутаторы между собой или с роутером и передаёт тегированный трафик сразу нескольких VLAN."], "example": "Кейс: подключили новый IP-телефон в розетку, а он не получает IP из подсети телефонии. Проверяете порт на коммутаторе — он настроен в Access VLAN 10 (обычные ПК), а нужен Voice VLAN 30 или Trunk."}]}, {"id": "stage3", "short": "Этап 3", "title": "Базовый Linux и виртуализация", "weeks": "Недели 7–9", "badge": "База + DevOps", "tasks": [{"id": "s3_1", "text": "Ориентируюсь в структуре каталогов (/etc, /var/log, /home, /opt) и базовых командах работы с файлами и текстом (grep, find, tail -f, пайпы, nano, базовый vim)", "summary": "Уверенная навигация в консоли без графического интерфейса.", "theory": ["Ключевые каталоги Linux (FHS): /etc (конфиги), /var/log (логи), /home (файлы юзеров), /root (дом суперпользователя), /opt (сторонний софт), /tmp (временные файлы), /proc (виртуальная ФС ядра и процессов).", "Перенаправление: > (перезаписать файл), >> (дописать в конец), 2>&1 (объединить stderr и stdout), | (пайп — передать вывод одной команды на вход другой).", "Минимум по vim: i (вставка), Esc (выход из вставки), /текст (поиск), :wq (сохранить и выйти), :q! (выйти без сохранения)."], "commands": "# Поиск ошибок в логах и наблюдение в реальном времени\ntail -f /var/log/syslog\ngrep -rn -i \"error\\|fail\" /var/log/nginx/ | tail -n 30\n\n# Поиск файлов по имени, размеру или дате изменения\nfind /etc -name \"*.conf\" 2>/dev/null\nfind /var/log -type f -size +50M\nfind /backups -type f -mtime +7 -delete   # удалить старше 7 дней\n\n# Работа с архивами tar.gz\ntar -czvf backup.tar.gz /etc/nginx        # упаковать\ntar -xzvf backup.tar.gz -C /tmp/restore   # распаковать\n", "tips": "Используйте Tab для автодополнения, Ctrl+R для поиска по истории команд и Ctrl+C / Ctrl+L для прерывания команды и очистки экрана.", "deep": ["В Linux «всё является файлом» (даже диски /dev/sda и процессы /proc). Основные каталоги FHS: /etc — конфиги; /var/log — логи; /var/lib — базы данных; /home — файлы пользователей; /opt — стороннее ПО; /tmp — временные файлы (очищаются при перезагрузке).", "Пайпы (|) передают вывод одной команды на вход другой, а перенаправления (> перезаписать, >> дописать, 2>&1 объединить ошибки со стандартным выводом) позволяют быстро фильтровать гигабайтные логи."], "example": "Кейс: нужно найти в логах Nginx все IP-адреса, которые сегодня получили ошибку 500. Команда: grep ' 500 ' /var/log/nginx/access.log | awk '{print $1}' | sort | uniq -c | sort -nr | head -10."}, {"id": "s3_2", "text": "Устанавливаю, обновляю и удаляю пакеты через apt (Debian/Ubuntu) и dnf (RHEL-подобные ОС)", "summary": "Управление ПО и репозиториями в двух главных семействах Linux.", "theory": ["Debian/Ubuntu используют .deb пакеты и менеджер apt (низкоуровневая утилита dpkg). Репозитории лежат в /etc/apt/sources.list и /etc/apt/sources.list.d/.", "RHEL / AlmaLinux / Rocky / Fedora используют .rpm пакеты и менеджер dnf (ранее yum, низкоуровневый rpm). Репозитории в /etc/yum.repos.d/.", "Разница apt remove и apt purge: remove удаляет программу, но оставляет конфиги в /etc; purge вычищает всё полностью."], "commands": "# Debian / Ubuntu (apt)\nsudo apt update && sudo apt upgrade -y\nsudo apt install -y htop curl net-tools\napt search nginx\nsudo apt purge -y nginx && sudo apt autoremove -y\ndpkg -l | grep nginx              # проверить, установлен ли пакет\nsudo apt install ./package.deb    # поставить локальный .deb с зависимостями\n\n# AlmaLinux / Rocky / RHEL (dnf)\nsudo dnf check-update && sudo dnf upgrade -y\nsudo dnf install -y epel-release htop\nsudo dnf remove -y nginx\n", "tips": "Перед установкой нового пакета в Ubuntu всегда делайте sudo apt update, иначе кэш индексов может быть устаревшим и установка выдаст 404 Not Found.", "deep": ["Пакетные менеджеры автоматически разрешают зависимости и проверяют криптографические подписи пакетов. В Debian/Ubuntu/Astra Linux используется dpkg + apt (.deb). В RHEL/CentOS/AlmaLinux/РЕД ОС — rpm + dnf/yum (.rpm).", "apt update лишь обновляет локальный индекс доступных версий из репозиториев (/etc/apt/sources.list), а apt upgrade — скачивает и устанавливает обновления. На продакшн-серверах никогда не делайте слепой dist-upgrade без бэкапа/снапшота."], "example": "Кейс: на сервере Ubuntu закончилось место в /boot из-за старых ядер. Выполняете sudo apt autoremove --purge — система безопасно удалит неиспользуемые ядра и освободит место."}, {"id": "s3_3", "text": "Управляю службами через systemctl (status, start, restart, enable) и ищу ошибки в логах через journalctl", "summary": "Запуск, автозагрузка и диагностика любых демонов через systemd.", "theory": ["systemd — система инициализации в современных Linux. Юнит-файлы системных служб лежат в /lib/systemd/system/, а кастомные и переопределения — в /etc/systemd/system/.", "Важная разница: start запускает сервис сейчас, enable добавляет его в автозагрузку (enable --now делает оба действия сразу). reload перечитывает конфиг без разрыва соединений.", "После ручного редактирования .service файла обязательно выполняйте sudo systemctl daemon-reload."], "commands": "# Управление службами\nsudo systemctl status nginx\nsudo systemctl enable --now nginx\nsudo systemctl reload nginx\nsystemctl --failed                 # показать все упавшие службы\n\n# Чтение логов через journalctl\nsudo journalctl -u nginx -n 50 --no-pager\nsudo journalctl -u nginx -f                       # в реальном времени\nsudo journalctl -u nginx --since \"1 hour ago\"\nsudo journalctl -p err -b                         # только ошибки с последней загрузки\n", "tips": "Если сервис не запускается, почти всегда причина лежит в двух последних строках вывода journalctl -xeu <имя_сервиса>.", "deep": ["systemd — система инициализации и менеджер служб (PID 1) в современных Linux. Юнит-файлы системных служб лежат в /lib/systemd/system/, а кастомные — в /etc/systemd/system/.", "Разница между start и enable: start запускает службу прямо сейчас, enable добавляет её в автозагрузку при старте ОС (удобно: systemctl enable --now nginx). После правки юнит-файла всегда делайте systemctl daemon-reload.", "journalctl читает бинарные логи systemd. Полезные флаги: -u (конкретная служба), -xe (конец лога с пояснениями), --since '1 hour ago', -p err (только ошибки)."], "example": "Кейс: после правки конфига PostgreSQL служба не запускается. Смотрите systemctl status postgresql и journalctl -u postgresql -n 30 --no-pager — видите точную строку с синтаксической ошибкой в postgresql.conf."}, {"id": "s3_4", "text": "Создаю пользователей и группы, выдаю права через sudo (visudo), меняю владельца и права доступа (chmod, chown, числовые маски 755/644)", "summary": "Модель безопасности Linux: кто и что может читать, менять и запускать.", "theory": ["Права состоят из трёх триад: Владелец (u) | Группа (g) | Остальные (o). Биты: r (read)=4, w (write)=2, x (execute)=1.", "Типовые маски: 755 (rwxr-xr-x — каталоги и исполняемые скрипты), 644 (rw-r--r-- — обычные файлы и конфиги), 600 (rw------- — приватные SSH-ключи и файлы с паролями), 700 (папка ~/.ssh).", "Для каталога право x означает возможность зайти в него (cd), а r — посмотреть список файлов (ls).", "Править /etc/sudoers нужно ТОЛЬКО через sudo visudo — он проверяет синтаксис перед сохранением, чтобы вы не заблокировали себе sudo."], "commands": "# Пользователи и группы\nsudo useradd -m -s /bin/bash alex      # создать юзера с домашней папкой и bash\nsudo passwd alex                       # задать пароль\nsudo usermod -aG sudo,docker alex      # добавить в группы (флаг -a обязателен!)\nid alex                                # проверить UID, GID и группы\n\n# Владелец и права\nsudo chown -R www-data:www-data /var/www/site\nchmod 755 backup.sh\nchmod 600 ~/.ssh/id_ed25519\n\n# Безопасная выдача права перезапускать только nginx без пароля (через visudo -f)\nsudo visudo -f /etc/sudoers.d/alex-nginx\n# Строка внутри файла:\nalex ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart nginx\n", "tips": "Никогда не забывайте флаг -a в usermod -aG! Без него (usermod -G) пользователь будет удалён из всех остальных групп, включая sudo.", "deep": ["Модель прав Linux (r=4 чтение, w=2 запись, x=1 выполнение) делится на 3 группы: владелец (u), группа (g), остальные (o). Например, 755 = rwxr-xr-x (стандарт для папок и скриптов), 644 = rw-r--r-- (для обычных файлов), 600 = rw------- (для приватных SSH-ключей).", "Информация о пользователях хранится в /etc/passwd, хэши паролей — в /etc/shadow (доступен только root), группы — в /etc/group.", "Никогда не редактируйте /etc/sudoers напрямую через nano — используйте visudo, который проверяет синтаксис перед сохранением, чтобы не заблокировать себе доступ к sudo."], "example": "Кейс: веб-сервер Nginx выдаёт 403 Forbidden на статические файлы. Проверяете ls -la — файлы принадлежат root:root с правами 600. Меняете владельца chown -R www-data:www-data /var/www/site и права 644/755 — сайт открывается."}, {"id": "s3_5", "text": "Диагностирую нагрузку на CPU, RAM и диск командами htop, ps aux, kill, df -h, du -sh, free -m", "summary": "Что проверять первым делом, когда «сервер тормозит» или «закончилось место».", "theory": ["Load Average (в htop / uptime): три числа за 1, 5 и 15 минут. Нормой считается значение меньше или равное числу ядер CPU (nproc).", "RAM в free -m: смотрите столбец available (доступно), а не free — Linux активно использует свободную память под дисковый кэш (buff/cache) и мгновенно отдаёт её программам.", "Диск: место может закончиться двумя способами — кончились гигабайты (df -h) ИЛИ кончились inodes (df -i, бывает при миллионах мелких файлов в /tmp или почтовой очереди).", "Сигналы kill: SIGTERM (-15, по умолчанию — вежливое завершение) и SIGKILL (-9 — мгновенное принудительное убийство, крайняя мера)."], "commands": "# Общая картина: ядра, аптайм, память, диски\nnproc && uptime\nfree -h\ndf -h && df -i\nlsblk -f\n\n# Найти, какие папки съели всё место\nsudo du -h --max-depth=1 /var | sort -hr | head -n 15\n\n# Топ процессов по CPU и RAM и завершение зависшего процесса\nps aux --sort=-%mem | head -n 10\nps aux --sort=-%cpu | head -n 10\nkill -15 <PID>    # сначала мягко\nkill -9 <PID>     # если не реагирует\n", "tips": "Если df -h показывает 100%, а du не находит больших файлов — возможно, удалили открытый лог-файл работающего процесса. Проверьте lsof +L1 и перезапустите этот сервис.", "deep": ["Load Average (3 числа в top/uptime) — средняя нагрузка за 1, 5 и 15 минут. Если у сервера 4 ядра, то Load Average = 4.0 означает 100% загрузку; если выше 4.0 — процессы стоят в очереди на CPU или ждут медленный диск (I/O wait — параметр wa% в top).", "Важно понимать: в Linux свободная ОЗУ используется под кэш диска (buff/cache), поэтому смотреть нужно на колонку available в free -h, а не на free!", "Диск может «закончиться» двумя способами: закончились байты (df -h) или закончились индексные дескрипторы — inodes (df -i), когда миллионы мелких файлов кэша/сессий забивают таблицу инодов при свободном месте."], "example": "Кейс: сервер пишет «No space left on device», но df -h показывает 30% свободно. Проверяете df -i — 100% IUse! Находите папку с миллионами мелких файлов (обычно /var/spool или /tmp) и очищаете её."}, {"id": "s3_6", "text": "Настроил доступ к серверу по SSH с аутентификацией по ключам и копирование файлов через scp", "summary": "Безопасное удалённое администрирование серверов без ввода паролей.", "theory": ["Асимметричная пара ключей: приватный ключ (id_ed25519) остаётся ТОЛЬКО у вас на ПК, публичный (id_ed25519.pub) кладётся на сервер в ~/.ssh/authorized_keys.", "Базовый харденинг /etc/ssh/sshd_config: PermitRootLogin no, PasswordAuthentication no, PubkeyAuthentication yes.", "Золотое правило правки sshd_config: проверяйте синтаксис через sudo sshd -t и НЕ закрывайте текущую SSH-сессию, пока не проверите вход в новом окне терминала!"], "commands": "# 1. Генерация современного ключа Ed25519 (на Windows PowerShell или Linux)\nssh-keygen -t ed25519 -C \"admin@workstation\"\n\n# 2. Копирование публичного ключа на сервер\nssh-copy-id -i ~/.ssh/id_ed25519.pub alex@192.168.1.100\n# (Если ssh-copy-id нет в Windows PowerShell):\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh alex@192.168.1.100 \"mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys\"\n\n# 3. Проверка конфига и перезапуск SSHD на сервере\nsudo sshd -t && sudo systemctl reload ssh\n\n# 4. Копирование файлов по SSH (scp и rsync)\nscp ./config.yml alex@192.168.1.100:/tmp/\nscp -r alex@192.168.1.100:/var/log/nginx ./nginx_logs\n", "tips": "Создайте файл ~/.ssh/config на своём ПК с псевдонимами (Host lab, HostName 192.168.1.100, User alex), чтобы подключаться короткой командой ssh lab.", "deep": ["SSH-аутентификация по ключам (рекомендуется алгоритм Ed25519) намного безопаснее паролей: приватный ключ (~/.ssh/id_ed25519) остаётся на вашем ПК, публичный добавляется в ~/.ssh/authorized_keys на сервере.", "Базовый hardening SSH (/etc/ssh/sshd_config): PermitRootLogin no, PasswordAuthentication no (только после проверки входа по ключу!), смена порта или ограничение по IP в фаерволе + fail2ban от брутфорса.", "Для удобного подключения к десяткам серверов используйте файл ~/.ssh/config с псевдонимами (Host prod-web)."], "example": "Кейс: нужно перенести бэкап базы 2 ГБ с сервера на другой сервер без скачивания к себе. Используете rsync -avz --progress или scp напрямую между серверами с ключами."}, {"id": "s3_7", "text": "Понимаю разницу гипервизоров Type 1 и Type 2, режимы сети ВМ (NAT, Bridge, Host-Only), умею делать снапшоты в VirtualBox/Hyper-V", "summary": "Понимание архитектуры виртуализации и сетей виртуальных машин.", "theory": ["Type 1 (Bare-Metal): ставится прямо на железо без промежуточной ОС (Proxmox/KVM, VMware ESXi, Microsoft Hyper-V). Высокая производительность, используется в продакшене.", "Type 2 (Hosted): ставится как программа поверх Windows/Linux/macOS (VirtualBox, VMware Workstation). Удобен для локальных тестов на ноутбуке.", "Режимы сети ВМ: NAT (ВМ выходит в интернет через хост, но снаружи к ней не подключиться без проброса портов); Bridge / Сетевой мост (ВМ получает свой IP прямо от вашего роутера как отдельный ПК в сети); Host-Only (изолированная сеть только между хостом и ВМ).", "Снапшот (снимок состояния) фиксирует диск и RAM ВМ на момент времени — делайте снапшот перед рискованными экспериментами, но не держите снапшоты неделями в проде (раздувают диск и замедляют I/O)."], "commands": "# Windows: проверка, включена ли аппаратная виртуализация (VT-x / AMD-V)\nsysteminfo | findstr /i \"Hyper-V\"\n\n# Linux: проверить поддержку KVM\negrep -c '(vmx|svm)' /proc/cpuinfo   # должно быть > 0\n\n# VirtualBox: управление ВМ и снапшотами из консоли (VBoxManage)\nVBoxManage list vms\nVBoxManage snapshot \"UbuntuLab\" take \"clean-install\"\nVBoxManage snapshot \"UbuntuLab\" restore \"clean-install\"\n", "tips": "Для домашней лаборатории удобно вешать на ВМ два адаптера: один NAT (для интернета) и второй Host-Only (чтобы всегда заходить по стабильному IP по SSH независимо от смены Wi-Fi).", "deep": ["Гипервизоры Type 1 (Bare-metal: Proxmox VE, VMware ESXi, Microsoft Hyper-V) ставятся прямо на железо и используются в продакшне. Type 2 (VirtualBox, VMware Workstation) работают поверх обычной ОС — идеальны для домашнего стенда и обучения.", "Сетевые режимы ВМ: NAT (ВМ выходит в интернет через IP хоста, снаружи не видна), Bridged / Сетевой мост (ВМ получает IP от офисного роутера как отдельный физический ПК в локалке), Host-Only (изолированная сеть между хостом и ВМ).", "Снапшот (снимок состояния) — это НЕ резервная копия! Снапшот нужен для быстрого отката перед обновлением/экспериментом и должен удаляться через 1–2 дня, иначе разрастается файл изменений и падает производительность диска."], "example": "Кейс: вам нужно протестировать обновление 1С на сервере. Делаете снапшот ВМ в Proxmox/Hyper-V, ставите обновление. Если всё сломалось — откатываетесь за 10 секунд. Если всё ок — удаляете снапшот."}, {"id": "s3_8", "text": "Развернул тестовый Proxmox (внутри ВМ или на отдельном ПК) и создал в нём виртуальную машину через веб-интерфейс", "summary": "Знакомство с самым популярным open-source гипервизором в малом и среднем бизнесе.", "theory": ["Proxmox VE построен на Debian + KVM (полноценные ВМ) + LXC (лёгкие системные контейнеры) + ZFS/LVM.", "Для установки Proxmox внутри VirtualBox включите галочку «Включить Nested VT-x/AMD-V» в настройках процессора ВМ и сетевой адаптер в режиме Bridge.", "Веб-панель доступна по https://<IP_Proxmox>:8006 (логин root, realm PAM). Основные сущности: Datacenter -> Node -> local (ISO и бэкапы) / local-lvm (диски ВМ)."], "commands": "# Полезные команды в консоли самого хоста Proxmox (SSH):\nqm list                  # список всех KVM виртуальных машин\nqm start 100             # запустить ВМ с ID 100\nqm snapshot 100 before_update\npct list                 # список LXC-контейнеров\npct enter 101            # зайти в консоль LXC-контейнера\n\n# Убрать ошибку платного репозитория при apt update на тестовом стенде:\n# В веб-интерфейсе: Node -> Updates -> Repositories -> Disable pve-enterprise, Add No-Subscription\n", "tips": "Внутри ВМ на Proxmox устанавливайте пакет qemu-guest-agent (apt install qemu-guest-agent) и включайте его в Options ВМ — тогда Proxmox сможет видеть IP-адрес машины и корректно её выключать.", "deep": ["Proxmox VE — самый популярный бесплатный гипервизор в РФ после ухода VMware. Построен на Debian, поддерживает полноценные ВМ (KVM) и легковесные Linux-контейнеры (LXC), а также кластеризацию, ZFS и встроенный Proxmox Backup Server (PBS).", "Для Windows-ВМ внутри Proxmox обязательно устанавливайте драйверы VirtIO (virtio-win.iso) для дисков и сети — без них скорость диска и сети будет в разы ниже.", "QEMU Guest Agent позволяет Proxmox видеть IP-адрес ВМ и корректно завершать её работу (а не «выдёргивать розетку»)."], "example": "Кейс: в компании стоит один физический сервер (Xeon, 64 ГБ ОЗУ, 2×2 ТБ SSD в ZFS RAID1). Ставите Proxmox VE и разносите сервисы по отдельным ВМ: контроллер домена, сервер 1С, Zabbix-мониторинг и тестовый стенд."}]}, {"id": "stage4", "short": "Этап 4", "title": "DevOps-стек и дополнительные требования", "weeks": "Недели 10–12", "badge": "DevOps+", "tasks": [{"id": "s4_1", "text": "Освоил базовый Git: clone, status, add, commit, push, pull, создание и слияние веток, .gitignore", "summary": "Версионирование конфигов, скриптов и Docker-файлов без «backup_final_v2_new».", "theory": ["Три зоны Git: Working Directory (файлы на диске) -> Staging Area (git add) -> Repository (git commit).", "Никогда не коммитьте пароли, .env с секретами, приватные ключи (*.key, *.pem), кэш и бинарники — сразу добавляйте их в .gitignore.", "Работа с ветками: основные изменения делаются в отдельной ветке (feature/...), затем сливаются в main (merge или Pull Request)."], "commands": "# Первичная настройка имени и почты\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\n\n# Ежедневный цикл\ngit clone https://github.com/user/repo.git\ngit checkout -b feat/backup-script\ngit status\ngit add .\ngit commit -m \"Add daily backup script with rotation\"\ngit push -u origin feat/backup-script\n\n# Слияние и просмотр истории\ngit checkout main && git pull\ngit merge feat/backup-script\ngit log --oneline --graph --decorate -n 10\n", "tips": "Если случайно добавили лишний файл в git add, уберите его из индекса командой git restore --staged <файл>.", "deep": ["Git нужен сисадмину для хранения скриптов (Bash/PowerShell), конфигов (Nginx, Ansible, Docker Compose) и истории их изменений — всегда видно, кто, когда и зачем поменял конфиг.", "Базовый цикл: git pull (забрать свежее) → правки → git status / git diff → git add → git commit -m 'описание' → git push. Файл .gitignore защищает от случайной отправки паролей (.env), ключей и временных файлов в репозиторий."], "example": "Кейс: вы случайно сломали скрипт бэкапа. Делаете git log и git checkout -- backup.sh — за секунду возвращаете рабочую версию."}, {"id": "s4_2", "text": "Понимаю отличие контейнера от ВМ, структуру слоёв образа и написал простой Dockerfile", "summary": "База контейнеризации — главный мостик от сисадмина к DevOps.", "theory": ["ВМ виртуализирует железо и запускает полное гостевое ядро ОС (гигабайты RAM, старт за десятки секунд). Контейнер использует общее ядро хоста Linux, изолируя процессы через namespaces и ограничивая ресурсы через cgroups (старт за миллисекунды).", "Образ (Image) — неизменяемый шаблон из слоёв (каждая инструкция RUN/COPY в Dockerfile создаёт слой с кэшированием). Контейнер — запущенный экземпляр образа с тонким слоем на запись.", "Оптимизация Dockerfile: кладите редко меняющиеся слои (установка пакетов/зависимостей) выше, а копирование кода ниже — тогда пересборка будет мгновенной."], "commands": "# Пример простого Dockerfile (Nginx со своей статикой)\nFROM nginx:1.27-alpine\nCOPY ./html /usr/share/nginx/html\nEXPOSE 80\n\n# Сборка образа и запуск контейнера\ndocker build -t my-site:v1 .\ndocker run -d --name site -p 8080:80 --restart unless-stopped my-site:v1\n\n# Проверка образов и слоёв\ndocker images\ndocker history my-site:v1\n", "tips": "Контейнер живёт ровно столько, сколько работает его главный процесс (PID 1). Если контейнер сразу переходит в Exited (0) — процесс ушёл в фон или завершился, смотрите docker logs.", "deep": ["Виртуальная машина эмулирует железо и запускает отдельное ядро ОС (гигабайты ОЗУ, старт за минуты). Контейнер Docker использует ядро хостовой ОС Linux, изолируя процессы через namespaces и ограничивая ресурсы через cgroups (мегабайты ОЗУ, старт за доли секунды).", "Образ (Image) — неизменяемый шаблон из слоёв (собирается по Dockerfile). Контейнер (Container) — запущенный экземпляр образа. Данные внутри контейнера пропадают при его пересоздании, поэтому базы и конфиги всегда выносят в Volumes."], "example": "Кейс: разработчик прислал Python-бота, который «у меня на ноутбуке работает, а на сервере нет». Упаковываете его в Dockerfile с фиксированной версией Python и зависимостями — теперь он работает одинаково везде."}, {"id": "s4_3", "text": "Запустил связку из двух сервисов через docker compose с пробросом портов и томов, отладил контейнер через docker logs и docker exec", "summary": "Описание многоконтейнерной инфраструктуры в одном YAML-файле.", "theory": ["docker compose автоматически создаёт общую виртуальную сеть, где контейнеры видят друг друга по именам сервисов (например, приложение подключается к БД по хосту db, а не по IP).", "Данные внутри контейнера пропадают при его пересоздании! Поэтому базы данных и конфиги выносят в volumes (именованные тома) или bind mounts (папки хоста).", "Всегда ограничивайте логи или чистите неиспользуемые образы (docker system prune), иначе /var/lib/docker со временем забьёт диск."], "commands": "# Пример docker-compose.yml (Nginx + простой backend или Postgres + Adminer)\nservices:\n  db:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_PASSWORD: secret\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n  adminer:\n    image: adminer\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\nvolumes:\n  pgdata:\n\n# Главные команды запуска и отладки\ndocker compose up -d\ndocker compose ps\ndocker compose logs -f --tail=50\ndocker exec -it <container_name> sh\ndocker inspect <container_name> | grep IPAddress\ndocker compose down          # остановить (тома останутся целы)\n", "tips": "Команда docker stats показывает в реальном времени, сколько CPU и RAM потребляет каждый контейнер — аналог htop для Docker.", "deep": ["Docker Compose описывает многоконтейнерное приложение в одном файле docker-compose.yml (например, Nginx + приложение + PostgreSQL). Контейнеры в одном Compose-файле автоматически попадают в общую внутреннюю сеть и видят друг друга по именам сервисов.", "Параметр restart: unless-stopped гарантирует, что контейнеры автоматически поднимутся после перезагрузки сервера или сбоя."], "example": "Кейс: за 5 минут разворачиваете локальный Zabbix или GLPI с базой данных через docker compose up -d, пробросив порты и примонтировав volume для сохранности базы."}, {"id": "s4_4", "text": "Настроил Nginx как раздачу статики и reverse proxy (proxy_pass) на локальный сервис, проверил конфиг через nginx -t", "summary": "Самый популярный веб-сервер и обратный прокси перед приложениями.", "theory": ["Структура в Ubuntu: основной конфиг /etc/nginx/nginx.conf, конфиги сайтов кладутся в /etc/nginx/sites-available/ и включаются симлинком (ln -s) в /etc/nginx/sites-enabled/.", "Reverse Proxy (обратный прокси): клиент стучится на Nginx (порт 80/443), а Nginx проксирует запрос на локальный бэкенд/контейнер (например, 127.0.0.1:8000), беря на себя HTTPS (TLS termination), сжатие и отдачу статики.", "Обязательно передавайте заголовки Host и X-Real-IP / X-Forwarded-For, иначе бэкенд будет видеть IP самого Nginx вместо IP пользователя."], "commands": "# Пример конфига /etc/nginx/sites-available/myapp.conf\nserver {\n    listen 80;\n    server_name app.local;\n\n    location /static/ {\n        alias /var/www/myapp/static/;\n    }\n\n    location / {\n        proxy_pass http://127.0.0.1:8080;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }\n}\n\n# Включение, проверка синтаксиса и мягкая перезагрузка\nsudo ln -s /etc/nginx/sites-available/myapp.conf /etc/nginx/sites-enabled/\nsudo nginx -t && sudo systemctl reload nginx\ntail -f /var/log/nginx/error.log\n", "tips": "Если Nginx отдаёт 502 Bad Gateway — Nginx живой, но приложение на 127.0.0.1:8080 не отвечает или слушает другой порт. Если 403 Forbidden — проверьте права доступа пользователя www-data к папке со статикой.", "deep": ["Nginx — главный веб-сервер и обратный прокси (Reverse Proxy). Как Reverse Proxy он принимает HTTPS-запросы от пользователей на порту 443, расшифровывает TLS (терминация SSL, например с бесплатным сертификатом Let's Encrypt через Certbot) и пересылает обычный HTTP на локальный сервис (127.0.0.1:8080).", "Всегда проверяйте конфиг командой nginx -t перед перезагрузкой (systemctl reload nginx — мягкая перезагрузка без обрыва текущих соединений)."], "example": "Кейс: на одном сервере крутятся GLPI (порт 8080) и Grafana (порт 3000). Настраиваете Nginx с двумя server_name (helpdesk.company.ru и monitor.company.ru) — оба доступны по красивым доменам и HTTPS."}, {"id": "s4_5", "text": "Отправил запросы GET/POST с JSON к тестовому REST API через curl и разобрал заголовки и статус ответа", "summary": "Понимание взаимодействия сервисов, вебхуков и API-интеграций.", "theory": ["REST API работает поверх HTTP и оперирует ресурсами (URL). Основные методы: GET (прочитать), POST (создать), PUT/PATCH (обновить), DELETE (удалить).", "Заголовки (Headers): Content-Type: application/json (формат тела), Authorization: Bearer <TOKEN> (аутентификация).", "Валидный JSON требует строго двойных кавычек вокруг ключей и строк. Утилита jq красиво форматирует и фильтрует JSON-ответы прямо в консоли."], "commands": "# GET-запрос с разбором JSON через jq\ncurl -s https://jsonplaceholder.typicode.com/todos/1 | jq .\n\n# POST-запрос с JSON-телом и выводом заголовков ответа (-i)\ncurl -i -X POST https://httpbin.org/post \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Authorization: Bearer demo-token\" \\\n  -d '{\"host\":\"srv-01\",\"status\":\"healthy\"}'\n\n# Проверка healthcheck-эндпоинта в скриптах (только HTTP-код)\ncurl -s -o /dev/null -w \"%{http_code}\\n\" https://httpbin.org/status/200\n", "tips": "На Windows в PowerShell команда curl — это псевдоним Invoke-WebRequest со своим синтаксисом; чтобы вызвать настоящий curl, пишите curl.exe.", "deep": ["REST API — стандарт общения между сервисами и системами мониторинга/уведомлений (например, отправка алертов из Bash-скрипта в Telegram-бот или создание тикета в Битрикс24/GLPI).", "Основные HTTP-методы: GET (получить данные), POST (создать/отправить), PUT/PATCH (обновить), DELETE (удалить). Заголовок Authorization: Bearer <token> используется для передачи токена доступа."], "example": "Кейс: скрипт проверяет свободное место на диске; если меньше 10% — отправляет POST-запрос с JSON через curl в Telegram Bot API, и вам на телефон мгновенно приходит алерт."}, {"id": "s4_6", "text": "Написал и запустил по расписанию Bash-скрипт (например, архивация и ротация бэкапов через cron)", "summary": "Автоматизация рутины в Linux, чтобы не делать бэкапы и проверки руками.", "theory": ["Первая строка скрипта (shebang): #!/usr/bin/env bash. Вторая строка для надёжности: set -euo pipefail (прервать скрипт при ошибке команды или пустой переменной).", "Формат cron (5 полей): [минута] [час] [день_месяца] [месяц] [день_недели] <команда>. Например: 0 3 * * * — каждый день в 03:00.", "В cron урезанная переменная PATH, поэтому всегда указывайте полные пути к файлам и перенаправляйте вывод в лог."], "commands": "# Файл /usr/local/bin/backup_etc.sh\n#!/usr/bin/env bash\nset -euo pipefail\nBACKUP_DIR=\"/var/backups/etc\"\nDATE=$(date +%F_%H-%M)\nmkdir -p \"$BACKUP_DIR\"\ntar -czf \"$BACKUP_DIR/etc_$DATE.tar.gz\" /etc/nginx\n# Ротация: удалить архивы старше 7 дней\nfind \"$BACKUP_DIR\" -type f -name \"*.tar.gz\" -mtime +7 -delete\necho \"[$DATE] Backup OK\" >> /var/log/backup_etc.log\n\n# Сделать исполняемым и добавить в cron (ежедневно в 02:30)\nsudo chmod +x /usr/local/bin/backup_etc.sh\nsudo crontab -e\n30 2 * * * /usr/local/bin/backup_etc.sh 2>&1\n", "tips": "Для удобной проверки выражений cron пользуйтесь мнемоникой или сайтом crontab.guru, а логи запусков cron смотрите в grep CRON /var/log/syslog.", "deep": ["Автоматизация рутины — то, что отличает сисадмина от простого «эникейщика». В Bash всегда начинайте скрипт с #!/usr/bin/env bash и set -euo pipefail (остановка при первой ошибке).", "Cron запускает задачи по расписанию (формат: минуты часы день_месяца месяц день_недели). Важно: у cron минимальная переменная PATH, поэтому в скриптах для cron всегда указывайте полные пути к командам (/usr/bin/tar) или задавайте PATH в начале."], "example": "Кейс: каждую ночь в 03:00 cron запускает скрипт, который делает дамп базы PostgreSQL (pg_dump), сжимает его в .tar.gz с текущей датой и удаляет архивы старше 14 дней (find ... -mtime +14 -delete)."}, {"id": "s4_7", "text": "Написал PowerShell-скрипт для сбора характеристик ПК и списка ПО в CSV-файл", "summary": "Быстрая инвентаризация парка Windows-машин без платных агентов.", "theory": ["PowerShell оперирует не текстом, а объектами (в отличие от Bash), поэтому свойства легко выбирать через Select-Object и выгружать в CSV/JSON одной командой.", "По умолчанию запуск .ps1 скриптов в Windows может быть запрещён политикой ExecutionPolicy — её меняют для текущего пользователя или обходят флагом -ExecutionPolicy Bypass.", "Для списка установленного ПО читайте ветки реестра Uninstall (64-bit и WOW6432Node), а не устаревший Win32_Product (он медленный и триггерит переустановку MSI!)."], "commands": "# Файл inventory.ps1 — сбор базовых данных ПК в CSV\n$os   = Get-CimInstance Win32_OperatingSystem\n$cs   = Get-CimInstance Win32_ComputerSystem\n$cpu  = Get-CimInstance Win32_Processor | Select-Object -First 1\n$bios = Get-CimInstance Win32_BIOS\n\n$info = [PSCustomObject]@{\n    HostName     = $env:COMPUTERNAME\n    User         = $cs.UserName\n    Manufacturer = $cs.Manufacturer\n    Model        = $cs.Model\n    SerialNumber = $bios.SerialNumber\n    CPU          = $cpu.Name\n    RAM_GB       = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1)\n    OS           = $os.Caption\n}\n$info | Export-Csv -Path \"C:\\Temp\\inventory_$($env:COMPUTERNAME).csv\" -NoTypeInformation -Encoding UTF8\n\n# Запуск скрипта\npowershell -ExecutionPolicy Bypass -File .\\inventory.ps1\n", "tips": "Упоминание на собеседовании, почему нельзя использовать Get-WmiObject Win32_Product для инвентаризации ПО (он запускает MSI consistency check для каждой программы), сразу показывает крепкий практический уровень.", "deep": ["PowerShell — объектно-ориентированная оболочка Windows (в отличие от CMD, где всё — просто текст). Командлеты строятся по принципу Глагол-Существительное (Get-Service, Stop-Process, Export-Csv).", "Конвейер (|) передаёт объекты целиком, поэтому можно легко фильтровать (Where-Object), выбирать нужные поля (Select-Object) и выгружать отчёты прямо в CSV/HTML."], "example": "Кейс: руководство просит список всех ПК с объёмом ОЗУ меньше 8 ГБ для плана модернизации. Вы пишете PowerShell-скрипт на 10 строк, прогоняете по домену и за 5 минут отдаёте готовую Excel-таблицу."}, {"id": "s4_8", "text": "Понимаю назначение LDAP (каталог пользователей / Active Directory) и OpenID Connect (единый вход SSO)", "summary": "Как устроены единые корпоративные учётные записи в компаниях.", "theory": ["Аутентификация (AuthN) = «кто ты?» (логин/пароль/токен). Авторизация (AuthZ) = «что тебе разрешено?» (роли, группы доступа).", "LDAP (порты 389 / LDAPS 636) — протокол доступа к иерархическому каталогу (Active Directory, FreeIPA, OpenLDAP). Хранит пользователей, группы и компьютеры в виде дерева (DN: cn=Ivan,ou=IT,dc=corp,dc=local).", "OpenID Connect (OIDC) — современный протокол единого входа (SSO) поверх OAuth 2.0 для веб-приложений. Пользователь один раз входит в Identity Provider (Keycloak, Authentik, Google Workspace, Azure AD), получает подписанный JWT-токен (ID Token) и без повторного ввода пароля попадает в GitLab, Grafana, Jira и др."], "commands": "# Пример тестового поиска пользователя в LDAP-каталоге из Linux (пакет ldap-utils)\nldapsearch -x -H ldap://dc01.corp.local \\\n  -D \"cn=readonly,dc=corp,dc=local\" -w \"SecretPass\" \\\n  -b \"ou=Users,dc=corp,dc=local\" \"(sAMAccountName=ivan)\" cn mail memberOf\n\n# Проверка публичной конфигурации OpenID Connect (Discovery endpoint)\ncurl -s https://accounts.google.com/.well-known/openid-configuration | jq '{issuer, authorization_endpoint, token_endpoint}'\n", "tips": "Если на собеседовании спросят «Зачем нужен SSO/OIDC, если есть пароли?» — ответ: 1) при увольнении сотрудника отключается ОДНА учётка в Keycloak/AD и доступ пропадает ко всем 20 сервисам сразу; 2) проще внедрить 2FA.", "deep": ["LDAP (Lightweight Directory Access Protocol, порты 389/636) — протокол доступа к каталогу пользователей (Active Directory, FreeIPA, ALD Pro). Позволяет централизованно хранить учётки, группы и пароли.", "SSO (Single Sign-On) через OpenID Connect (OIDC) или SAML (например, Keycloak, Яндекс ID, ADFS) позволяет сотруднику входить во все корпоративные сервисы (почта, Битрикс24, GitLab, Wiki) по одному корпоративному логину и паролю. Уволили человека — отключили одну учётку, и доступ закрылся везде."], "example": "Кейс: вы подключаете корпоративный Nextcloud или GitLab к Active Directory по LDAP — сотрудникам не нужно запоминать новые пароли, а права доступа управляются через группы AD."}, {"id": "s4_9", "text": "Собрал готовый небольшой проект на C++ / Qt из исходников в Linux с помощью cmake и устранил ошибку недостающей зависимости", "summary": "Навык из раздела DevOps в вакансии: собрать приложение из исходников и понять логи компилятора.", "theory": ["CMake — генератор сборочных систем: читает файл CMakeLists.txt, ищет компилятор (g++/clang) и библиотеки (find_package), создаёт Makefile/Ninja-файлы в отдельной папке build (out-of-source build).", "Чаще всего сборка падает на этапе конфигурации с ошибкой «Could not find a package configuration file provided by Qt5 / Qt6 / OpenSSL» — значит в системе не установлен пакет с заголовочными файлами (в Ubuntu они имеют суффикс -dev, в RHEL — -devel).", "После успешной сборки бинарник можно проверить командой ldd — она покажет все динамические .so библиотеки, от которых зависит программа."], "commands": "# 1. Установка базовых инструментов сборки и Qt в Ubuntu\nsudo apt update && sudo apt install -y build-essential cmake ninja-build pkg-config qtbase5-dev\n\n# 2. Конфигурация и сборка проекта (на всех ядрах CPU)\ncmake -B build -DCMAKE_BUILD_TYPE=Release\ncmake --build build -j $(nproc)\n\n# 3. Поиск недостающего пакета по имени файла (если cmake ругается на отсутствие .cmake или .h)\nsudo apt install -y apt-file && sudo apt-file update\napt-file search Qt5WidgetsConfig.cmake\n\n# 4. Проверка зависимостей собранного бинарника\nldd ./build/my_qt_app\n", "tips": "Храните сборку в отдельной папке build/ (и добавьте её в .gitignore): если что-то пошло не так после установки новых пакетов, достаточно сделать rm -rf build и запустить cmake заново.", "deep": ["Иногда в Linux нужной программы нет в репозиториях (или нужна свежая версия/патч), и её приходится собирать из исходников. Типовой процесс для C/C++: установка компилятора и заголовков (build-essential, cmake, пакеты с суффиксом -dev или -devel), генерация Makefile (cmake ..), сборка (make -j$(nproc)).", "Если cmake ругается на отсутствие библиотеки (Could NOT find OpenSSL), нужно установить именно dev-пакет (libssl-dev в Ubuntu или openssl-devel в РЕД ОС)."], "example": "Кейс: на сервере с отечественным Linux нет готового пакета свежей утилиты мониторинга. Вы скачиваете исходники с GitHub, доставляете нужные -dev зависимости и собираете бинарник за 5 минут."}]}, {"id": "stage5", "short": "Этап 5", "title": "РФ-стек: AD, 1С, КриптоПро и импортозамещение", "weeks": "Критично для РФ", "badge": "РФ-рынок", "tasks": [{"id": "s5_1", "text": "Active Directory (AD), DNS/DHCP на Windows Server и групповые политики (GPO)", "summary": "Главный стандарт управления офисом в РФ: домен, учётные записи, права на общие папки и массовые настройки.", "theory": ["Active Directory (AD DS) — централизованный каталог пользователей, компьютеров и групп. Аутентификация в домене работает по протоколу Kerberos (порт 88, критична синхронизация времени — расхождение более 5 минут ломает вход!).", "OU (Organizational Units) — папки внутри AD для группировки отделов (Бухгалтерия, Продажи) и привязки к ним групповых политик (GPO).", "Права на сетевые папки (SMB): всегда складываются из Share Permissions (обычно ставят Everyone / Authenticated Users = Change/Full) и NTFS Permissions (тонкая настройка по группам безопасности). Действует наиболее строгое ограничение!"], "deep": ["Схема выдачи прав AGDLP: Accounts (учётки) → Global Groups (группы отделов) → Domain Local Groups (группы доступа к конкретной папке) → Permissions (права NTFS). Никогда не выдавайте права на сетевые папки напрямую конкретному человеку — только через группы.", "GPO применяются в порядке LSDOU (Local → Site → Domain → OU). Если политика не применилась, используйте gpupdate /force и диагностику gpresult /r (или rsop.msc).", "FSMO-роли (5 ролей контроллера домена) и репликация между двумя контроллерами домена (DC1 + DC2) — основа отказоустойчивости офиса."], "example": "Кейс: вышел новый бухгалтер. Создаёте учётку в AD (копированием шаблона или с нуля), добавляете в группу «Бухгалтерия», вводите её ПК в домен. При первом входе через GPO автоматически подключаются сетевой диск Z:, принтер бухгалтерии и ярлык 1С.", "commands": "# Проверить применённые групповые политики на ПК\ngpresult /r\ngpresult /h C:\\gpo_report.html\n\n# Принудительно обновить политики\ngpupdate /force\n\n# Проверить контроллер домена и синхронизацию времени\nnltest /dsgetdc:company.local\nw32tm /query /status\n\n# PowerShell: разблокировать учётку пользователя в AD\nUnlock-ADAccount -Identity ivanov.i\nGet-ADUser -Identity ivanov.i -Properties LockedOut, PasswordExpired", "tips": "На собеседовании обожают вопрос: «У пользователя на шаре (Share) стоит Чтение, а в NTFS — Полный доступ. Что он сможет сделать?» Ответ: только читать (при пересечении Share и NTFS всегда побеждает более строгое право)."}, {"id": "s5_2", "text": "КриптоПро CSP 5.0, ЭЦП (Рутокен / JaCarta) и работа с госплощадками (ЕИС, Госуслуги, ФНС)", "summary": "Ежедневная боль и обязанность 80% системных администраторов в российских компаниях.", "theory": ["ЭЦП (УКЭП — усиленная квалифицированная электронная подпись) состоит из закрытого ключа (контейнера на токене Рутокен/JaCarta или в реестре) и сертификата (открытого ключа).", "Для работы ЭЦП в браузере (Яндекс.Браузер или Chromium-ГОСТ) нужны 3 компонента: 1) КриптоПро CSP 5.0 (с лицензией), 2) КриптоПро ЭЦП Browser plug-in + расширение в браузере, 3) Корневые и промежуточные сертификаты Удостоверяющего центра (ФНС / Казначейство / Контур).", "Если сертификат установлен в «Личные», но не привязан к закрытому ключу — подпись не сработает. Устанавливайте сертификат через КриптоПро → Сервис → Просмотреть сертификаты в контейнере → Установить."], "deep": ["С 2023–2024 гг. руководители получают неэкспортируемую УКЭП в ФНС на сертифицированный токен (Рутокен ЭЦП 3.0 / JaCarta-2), а сотрудники подписывают документы своей ЭЦП физлица + МЧД (Машиночитаемая доверенность).", "Частая ошибка «Не удалось построить цепочку сертификатов»: не установлены корневые сертификаты Минцифры / УЦ ФНС в хранилище «Доверенные корневые центры сертификации».", "Яндекс.Браузер в РФ имеет встроенную поддержку ГОСТ-шифрования (TLS ГОСТ), что критично для порталов вроде ЕИС (zakupki.gov.ru) и Налог.ру."], "example": "Кейс: у бухгалтера не подписывается отчёт в СБИС/Контуре, ошибка «Не найден закрытый ключ». Вставляете Рутокен, открываете «Панель управления Рутокен» (проверяете, виден ли токен), затем в КриптоПро CSP → Сервис → Протестировать контейнер. Переустанавливаете сертификат с привязкой к контейнеру — всё работает.", "commands": "# Открыть оснастку сертификатов текущего пользователя\ncertmgr.msc\n\n# Открыть оснастку сертификатов локального компьютера\ncertlm.msc\n\n# Проверка списка контейнеров через утилиту КриптоПро (CMD)\n\"C:\\Program Files\\Crypto Pro\\CSP\\csptest.exe\" -keyset -enum_cont -fqcn -verifyc\n\n# Проверка установленной версии и лицензии КриптоПро\n\"C:\\Program Files\\Crypto Pro\\CSP\\cpconfig.exe\" -license -view", "tips": "Запомните страницу проверки плагина: cryptopro.ru/sites/default/files/products/cades/demopage/cades_bes_sample.html — она за 10 секунд показывает, работает ли плагин, КриптоПро и сам сертификат."}, {"id": "s5_3", "text": "1С:Предприятие (файловая vs клиент-серверная), чистка кэша и лицензии", "summary": "Базовое администрирование 1С, без которого сложно представить российский офис.", "theory": ["Файловый режим: вся база лежит в одном файле 1Cv8.1CD (подходит до 5–10 пользователей, тормозит и часто бьётся при обрыве сети). Клиент-серверный режим: Сервер 1С (ragent) + СУБД (PostgreSQL или MS SQL) — надёжно, быстро, для 10+ пользователей.", "90% «странных» ошибок у пользователей 1С (вылеты, не открываются формы, зависания после обновления) лечатся очисткой локального кэша 1С в профиле пользователя.", "Лицензии 1С бывают аппаратными (USB-ключи HASP — фиолетовые сетевые и зелёные локальные) и программными (привязываются к железу/ОС; если сменили материнку или переустановили Windows — лицензия слетает!)."], "deep": ["Платформа 1С (движок, например 8.3.25) и Конфигурация (Бухгалтерия, ЗУП, УТ) — разные вещи. Клиентская версия платформы на ПК пользователя должна совпадать с версией на сервере 1С (до последнего разряда).", "Доступ к 1С в офисе часто организуют через публикацию на веб-сервере (Apache/IIS/Nginx — тонкий клиент по HTTPS) или через терминальный сервер (RDS / RemoteApp), чтобы не обновлять платформу на 50 ПК вручную."], "example": "Кейс: у менеджера 1С вылетает с ошибкой «Ошибка формата потока». Закрываете 1С, удаляете папки с GUID-именами внутри %APPDATA%\\1C\\1cv8 и %LOCALAPPDATA%\\1C\\1cv8, запускаете 1С снова — ошибка исчезла.", "commands": "# PowerShell: быстрая очистка кэша 1С у текущего пользователя (закройте 1С!)\nGet-ChildItem \"$env:APPDATA\\1C\\1cv8\", \"$env:LOCALAPPDATA\\1C\\1cv8\" -Directory | Where-Object { $_.Name -match '^[0-9a-f-]{36}$' } | Remove-Item -Recurse -Force\n\n# Проверка, запущена ли служба сервера 1С\nGet-Service \"1C:Enterprise*\"\n\n# Проверка доступности порта сервера 1С (по умолчанию 1540, 1541, 1560-1591)\nTest-NetConnection 1c-server.company.local -Port 1541", "tips": "На собеседовании часто спрашивают: «Почему при удалении кэша 1С не пропадает сама база?». Ответ: в кэше лежат только временные метаданные и настройки форм на ПК клиента; сама база хранится на сервере (или в сетевой папке)."}, {"id": "s5_4", "text": "Отечественные ОС (Astra Linux, РЕД ОС, ALT Linux) и импортозамещение", "summary": "Что нужно знать о российских дистрибутивах Linux для работы в госсекторе и крупном бизнесе.", "theory": ["Astra Linux — базируется на Debian (пакеты .deb, apt). Главная особенность — встроенные средства защиты информации (СЗИ): мандатный контроль целостности (МКЦ) и мандатное управление доступом (МРД), интерфейс Fly.", "РЕД ОС — базируется на RHEL/Fedora (пакеты .rpm, dnf). Привычна тем, кто работал с CentOS/AlmaLinux.", "ALT Linux (Альт Рабочая станция / Сервер) — самостоятельная ветка (пакеты .rpm, но пакетный менеджер apt-rpm!).", "В качестве замены Active Directory в РФ используют ALD Pro (от Astra), FreeIPA или Samba DC."], "deep": ["Если вы уверенно знаете базовый Ubuntu/Debian (systemd, сети, права, SSH, apt), вы легко освоите Astra Linux за пару дней. Главное отличие Astra — уровни целостности (высокий/низкий): процесс с низким уровнем не может менять системные файлы, даже если запущен с правами.", "Для офисных задач вместо MS Office используют МойОфис, Р7-Офис или LibreOffice. Умение установить КриптоПро на Linux (через install.sh) — сильный козырь на собеседовании."], "example": "Кейс: на собеседовании в госучреждение спрашивают «Работали с Astra Linux?». Отвечаете: «У меня опыт с Debian/Ubuntu, а Astra построена на той же базе Debian (apt, systemd). Знаю про её оболочку Fly, мандатный контроль целостности и работу с ALD Pro / FreeIPA».", "commands": "# Узнать точное название и версию дистрибутива Linux\ncat /etc/os-release\n\n# В Astra Linux: проверить текущий уровень целостности пользователя\npdp-id\n\n# В РЕД ОС: установка пакетов через dnf\nsudo dnf update && sudo dnf install htop mc vim", "tips": "Не бойтесь вакуума опыта с Astra/РЕД ОС: 95% команд Linux в них идентичны Ubuntu/RHEL. Скачайте бесплатную ознакомительную версию или поднимите Debian в VirtualBox."}, {"id": "s5_5", "text": "Резервное копирование (правило 3-2-1), мониторинг (Zabbix) и базовая ИБ", "summary": "Как не потерять данные компании и узнавать о поломках раньше пользователей.", "theory": ["Правило бэкапов 3-2-1: минимум 3 копии данных, на 2 разных типах носителей (например, сервер + NAS/облако), и 1 копия — вне офиса (offsite) или в неизменяемом (immutable/offline) хранилище на случай вируса-шифровальщика!", "Главное правило бэкапа: бэкап, который ни разу не проверяли на восстановление — это НЕ бэкап. Раз в месяц делайте тестовое восстановление.", "Zabbix — стандарт мониторинга в РФ. Zabbix Server опрашивает Zabbix Agent на серверах и сетевые устройства по SNMP, присылая алерты в Telegram (место на диске <10%, упал сервис, высокая нагрузка CPU, истёк SSL-сертификат)."], "deep": ["Базовая информационная безопасность офиса: 1) Запрет прав локального администратора у обычных пользователей (главная защита от вирусов!), 2) Закрытый из интернета RDP (только через VPN + 2FA), 3) Регулярные обновления ОС и антивирус (Kaspersky Endpoint Security / Dr.Web), 4) Сегментация гостевого Wi-Fi и офисной сети.", "Инструменты бэкапа: Veeam Backup & Replication / Кибер Бэкап (для Windows/ВМ), Proxmox Backup Server (для Proxmox), borgbackup / restic / rsync (для Linux)."], "example": "Кейс: бухгалтер открыла письмо «Акт сверки.zip» и поймала шифровальщик. Так как у неё нет прав локального админа, вирус не заразил систему, а зашифрованные файлы в сетевой папке вы восстановили за 15 минут из вчерашнего неизменяемого бэкапа.", "commands": "# Linux: инкрементальный бэкап папки на удалённый сервер по SSH через rsync\nrsync -avz --delete /srv/data/ backup@10.0.0.50:/backups/data/\n\n# Проверка статуса Zabbix-агента на сервере\nsudo systemctl status zabbix-agent2\n\n# Проверка доступности порта Zabbix-агента (10050)\nnc -zv 10.0.0.20 10050", "tips": "Вопрос на собеседовании: «У нас на сервере стоит RAID 1 (зеркало). Зачем нам ещё бэкапы?». Ответ: RAID защищает только от поломки диска, но НЕ защищает от случайного удаления файла пользователем, шифровальщика или пожара — ошибка мгновенно зеркалируется на второй диск!"}]}, {"id": "final", "short": "Финал", "title": "Финальная проверка перед откликами", "weeks": "Готовность к офферу", "badge": "Карьера", "tasks": [{"id": "f_1", "text": "Выложил на GitHub 3–4 своих скрипта и docker-compose.yml с понятным README.md", "summary": "Портфолио, которое доказывает реальную практику сильнее любых слов в резюме.", "theory": ["Идеальный стартовый набор репозитория sysadmin-lab: 1) backup.sh (Bash + cron + ротация); 2) inventory.ps1 (PowerShell инвентаризация ПК в CSV); 3) docker-compose.yml (Nginx reverse proxy + веб-сервис); 4) краткая схема домашней сети.", "Хороший README.md содержит: описание задачи, требования (OS/пакеты), пример запуска в блоке кода и скриншот результата.", "Перед git push обязательно проверьте, что внутри нет реальных паролей, токенов и приватных ключей WireGuard/SSH."], "commands": "# Быстрая проверка перед публикацией на GitHub, что не утекли секреты\ngit status\ngrep -rn -i \"password\\|secret\\|privatekey\\|token\" .\n", "tips": "Укажите ссылку на GitHub в шапке резюме — техлиды и инженеры реально открывают репозитории джунов перед техническим интервью.", "deep": ["Для джуна без коммерческого опыта GitHub — это живое доказательство, что вы не просто читали теорию, а реально работали руками. Достаточно 3–4 аккуратных репозитория: скрипт бэкапа на Bash, скрипт инвентаризации на PowerShell, docker-compose стенд (Nginx + сервис + БД) и конфиг WireGuard/инструкция.", "В каждом репозитории напишите понятный README.md: какую задачу решает, как запустить, пример вывода."], "example": "Пример строки в резюме: «GitHub: github.com/username — скрипты автоматизации инвентаризации Windows (PowerShell), ротации бэкапов (Bash/cron) и Docker Compose стенд с Nginx Reverse Proxy»."}, {"id": "f_2", "text": "Описал домашний стенд в резюме как практический опыт с конкретными технологиями", "summary": "Правильная упаковка СПО + домашней лаборатории, чтобы проходить скрининг HR.", "theory": ["Вместо сухого «знаю Linux и сети» пишите конкретные глаголы действия и инструменты.", "Пример блока «Пет-проект / Домашняя лаборатория»: «Развернул тестовую инфраструктуру на VirtualBox/Proxmox: настроил сеть с маршрутизацией и WireGuard VPN, поднял Ubuntu Server с доступом по SSH-ключам, Nginx (reverse proxy) и Docker Compose; автоматизировал инвентаризацию Windows-станций на PowerShell и ротацию бэкапов на Bash/cron; собрал тестовый C++/Qt-проект через CMake».", "Обязательно впишите ключевые слова из вакансии в блок «Навыки»: Windows 10/11, Linux (Ubuntu), TCP/IP, DNS, DHCP, VPN (WireGuard/OpenVPN), VirtualBox/Proxmox, Docker, Git, Nginx, Bash, PowerShell."], "commands": "# Чек-лист структуры резюме на Junior Sysadmin:\n1. Желаемая должность: Младший системный администратор / Helpdesk\n2. Ключевые навыки (стек без воды, только то, что можете объяснить)\n3. Практический опыт / Домашний стенд (конкретные кейсы + ссылка на GitHub)\n4. Образование (СПО + профильные курсы/самообучение)\n", "tips": "Не пишите в резюме технологии, по которым не сможете ответить даже на 2 базовых вопроса — интервьюеры проверяют каждую строчку.", "deep": ["В резюме на hh.ru без опыта работы критически важно не оставлять блок «Опыт / О себе» пустым. Опишите свой домашний стенд (Home Lab) как полноценный пет-проект: какие ОС развернули, как настроили сеть, AD, бэкапы и мониторинг.", "Обязательно укажите ключевые слова, по которым HR ищут резюме: Windows 10/11, Windows Server, Active Directory, GPO, Linux (Ubuntu/Astra), TCP/IP, DNS, DHCP, VPN (WireGuard/OpenVPN), MikroTik, 1С (базовое обслуживание), КриптоПро, VirtualBox/Proxmox, PowerShell, Bash."], "example": "Формулировка для резюме: «Домашняя лаборатория: развернул в Proxmox/VirtualBox мини-инфраструктуру офиса — контроллер домена (AD, DNS, DHCP, GPO), клиентские ПК Windows 10, Linux-сервер с Nginx и WireGuard VPN, настроил мониторинг и автобэкапы»."}, {"id": "f_3", "text": "Отрепетировал вслух разбор кейса «у пользователя не открывается корпоративный сайт» от проверки кабеля до проверки порта и VPN", "summary": "Самый частый практический кейс на собеседовании — оценивают системность мышления.", "theory": ["1. Локализация масштаба: не открывается только у одного сотрудника или у всего отдела? Только этот сайт или весь интернет?", "2. Физика и IP (L1–L3): горит ли линк / подключён ли Wi-Fi, ipconfig /all (есть ли валидный IP, шлюз, DNS, не 169.254.x.x).", "3. Маршрут и DNS: ping шлюза -> ping IP сайта -> nslookup <домен> -> проверка файла hosts.", "4. VPN / Proxy / Порт: включён ли корпоративный VPN (если ресурс внутренний), не сбились ли прокси, Test-NetConnection <host> -Port 443.", "5. Уровень приложения (L7): DevTools (F12 -> Network) или curl -Iv — смотрим SSL-сертификат и HTTP-код (403/404/500/502). Проверяем в режиме Инкогнито, чтобы исключить кэш и расширения."], "commands": "# Последовательность команд, которую уверенно называете на интервью:\n1) ipconfig /all\n2) ping <gateway_ip>\n3) nslookup portal.corp.local\n4) tracert -d portal.corp.local\n5) Test-NetConnection portal.corp.local -Port 443\n6) curl.exe -Iv https://portal.corp.local\n", "tips": "Интервьюеру важно не угадать «магическую кнопку», а увидеть спокойный структурный алгоритм снизу вверх (от кабеля к браузеру) или сверху вниз.", "deep": ["На 90% собеседований на Junior SysAdmin дают практический кейс: «Звонит пользователь, говорит — у меня не работает интернет / не открывается 1С / не печатает принтер. Ваши действия?». Интервьюер проверяет не знание одной команды, а системность мышления.", "Идеальный алгоритм ответа: 1) Уточнить масштаб (только у него или у всего отдела? Не работает один сайт или всё?) → 2) Физика и сеть (кабель, Wi-Fi, IP-адрес, пинг шлюза) → 3) DNS и порты (nslookup, пинг 8.8.8.8, telnet/Test-NetConnection) → 4) VPN/Proxy и браузер (F12, кэш, сертификат) → 5) Серверная сторона и логи."], "example": "Золотое правило HelpDesk: всегда сначала спрашивайте «У коллег рядом эта же проблема?». Если не работает у всего отдела — проблема на коммутаторе/роутере/сервере, не тратьте время на переустановку браузера у одного юзера."}]}];
+const INTERVIEW_QA = [{"id": "q1", "cat": "Сети", "q": "Чем отличается TCP от UDP? Приведите примеры протоколов.", "a": "TCP устанавливает соединение (3-way handshake: SYN, SYN-ACK, ACK), гарантирует доставку и порядок пакетов (HTTP/HTTPS, SSH, RDP, SMB). UDP отправляет датаграммы без установки соединения и гарантии доставки, но с минимальной задержкой (DNS, DHCP, VoIP, видеозвонки, WireGuard)."}, {"id": "q2", "cat": "Сети", "q": "Как работает DHCP? Что такое адрес 169.254.x.x?", "a": "DHCP работает по циклу DORA (Discover → Offer → Request → Acknowledge) на портах UDP 67/68. Адрес 169.254.x.x (APIPA) Windows назначает сама, когда не смогла получить ответ от DHCP-сервера (обрыв кабеля, неверный VLAN, закончился пул адресов или упала служба DHCP)."}, {"id": "q3", "cat": "Сети", "q": "Чем коммутатор (Switch) отличается от маршрутизатора (Router)?", "a": "Коммутатор работает на L2 (канальный уровень) и пересылает кадры внутри одной сети по таблице MAC-адресов. Маршрутизатор работает на L3 (сетевой уровень) и маршрутизирует пакеты между разными IP-подсетями по таблице маршрутизации."}, {"id": "q4", "cat": "Сети", "q": "Дана подсеть 192.168.10.64/26. Назовите маску, диапазон хостов и broadcast.", "a": "Маска /26 = 255.255.255.192 (64 адреса, 62 хоста). Адрес сети: .64, первый хост: .65, последний хост: .126, broadcast: .127."}, {"id": "q5", "cat": "Сети", "q": "Зачем нужны DNS-записи A, CNAME, MX, PTR, TXT?", "a": "A — имя в IPv4; CNAME — псевдоним одного домена на другой; MX — почтовые серверы домена с приоритетом; PTR — обратная запись (IP в имя, критична для почтовых серверов против спама); TXT — текстовые записи (SPF, DKIM, DMARC, подтверждение владения доменом)."}, {"id": "q6", "cat": "Windows / AD", "q": "На сетевой папке (Share) у пользователя право «Чтение», а в NTFS — «Полный доступ». Что он сможет делать?", "a": "Только читать. При доступе по сети Windows объединяет права Share и NTFS и применяет наиболее строгое ограничение. Поэтому на практике на Share ставят Change/Full для Authenticated Users, а тонко ограничивают через NTFS и группы AD."}, {"id": "q7", "cat": "Windows / AD", "q": "Почему в домене Active Directory критична синхронизация времени?", "a": "Аутентификация в AD работает по протоколу Kerberos, который использует временные метки в билетах для защиты от replay-атак. Если часы на ПК отстают/спешат более чем на 5 минут от контроллера домена, вход в домен и доступ к ресурсам перестанут работать."}, {"id": "q8", "cat": "Windows / AD", "q": "Как проверить, какие групповые политики (GPO) применились на ПК пользователя?", "a": "Выполнить в CMD: gpresult /r (краткий отчёт) или gpresult /h report.html (подробный HTML-отчёт). Для принудительного обновления политик — gpupdate /force."}, {"id": "q9", "cat": "Windows / AD", "q": "Зависла очередь печати на сетевом принтере, документы не удаляются. Ваши действия?", "a": "Остановить службу Диспетчер печати (net stop spooler), очистить папку C:\\Windows\\System32\\spool\\PRINTERS, снова запустить службу (net start spooler). Также проверить пинг до IP принтера и убедиться, что он подключён по TCP/IP порту, а не WSD."}, {"id": "q10", "cat": "Linux", "q": "Сервер Linux пишет «No space left on device», но df -h показывает 40% свободно. В чём причина?", "a": "Закончились индексные дескрипторы (inodes) — проверить командой df -i. Обычно это происходит из-за миллионов мелких файлов (сессии, почта, кэш, /tmp). Вторая возможная причина — удалённый файл всё ещё удерживается открытым процессом (проверить через lsof +L1)."}, {"id": "q11", "cat": "Linux", "q": "Что означают права 755 и 644 в Linux?", "a": "755 (rwxr-xr-x): владелец может читать, писать и выполнять (7=4+2+1), группа и остальные — читать и выполнять (5=4+1). Стандарт для каталогов и скриптов. 644 (rw-r--r--): владелец читает и пишет, остальные только читают. Стандарт для обычных файлов."}, {"id": "q12", "cat": "Linux", "q": "В чём разница между systemctl start и systemctl enable?", "a": "start запускает службу прямо сейчас (до перезагрузки). enable добавляет службу в автозагрузку при старте ОС, но не запускает её немедленно. Чтобы сделать оба действия сразу: systemctl enable --now <service>."}, {"id": "q13", "cat": "Linux", "q": "Что такое Load Average и куда смотреть в команде free -h?", "a": "Load Average — среднее число процессов в очереди на CPU и I/O за 1, 5 и 15 минут (нормой считается значение ≤ количеству ядер CPU). В free -h нужно смотреть на колонку available, так как free не учитывает дисковый кэш (buff/cache), который ядро мгновенно освободит при необходимости."}, {"id": "q14", "cat": "РФ-стек", "q": "У бухгалтера не подписывается документ ЭЦП в браузере. Как диагностировать?", "a": "1) Проверить, виден ли токен (Рутокен/JaCarta) в системе. 2) Протестировать контейнер в КриптоПро CSP → Сервис → Протестировать. 3) Убедиться, что сертификат установлен с привязкой к закрытому ключу и не истёк. 4) Проверить КриптоПро Browser plug-in на тестовой странице cryptopro.ru и наличие корневых сертификатов УЦ."}, {"id": "q15", "cat": "РФ-стек", "q": "В чём разница между файловой и клиент-серверной базой 1С? Как почистить кэш 1С?", "a": "Файловая хранится в одном файле 1Cv8.1CD (до 5–10 пользователей, медленная, высокий риск повреждения). Клиент-серверная работает через Сервер 1С + СУБД (PostgreSQL/MS SQL) — стабильна и быстра. Кэш 1С чистится удалением GUID-папок в %APPDATA%\\1C\\1cv8 и %LOCALAPPDATA%\\1C\\1cv8 (сама база при этом не затрагивается)."}, {"id": "q16", "cat": "РФ-стек", "q": "Зачем нужны бэкапы, если на сервере уже настроен RAID 1 (зеркало)?", "a": "RAID защищает только от физического выхода из строя диска и обеспечивает отказоустойчивость. Он НЕ защищает от случайного удаления файлов, вируса-шифровальщика, сбоя файловой системы или пожара — любое изменение мгновенно зеркалируется на второй диск. Бэкапы должны соответствовать правилу 3-2-1."}, {"id": "q17", "cat": "Кейсы", "q": "Звонит пользователь: «У меня не открывается корпоративный сайт!». Ваши действия по шагам?", "a": "1) Уточнить: не открывается только этот сайт или вообще интернет? У коллег рядом работает? 2) Проверить IP/шлюз (ipconfig /all) и пинг шлюза. 3) Пинг 8.8.8.8 (проверка выхода в сеть). 4) nslookup сайта (проверка DNS). 5) Test-NetConnection -Port 443 (проверка порта/фаервола). 6) Проверить VPN/Proxy и вкладку Network (F12) в браузере (код 403/500/502/504)."}, {"id": "q18", "cat": "Кейсы", "q": "Почему нельзя пробрасывать RDP (порт 3389) напрямую в интернет?", "a": "Открытый RDP мгновенно находят боты-сканеры: начинаются брутфорс-атаки паролей и эксплуатация уязвимостей протокола, что является главным вектором проникновения вирусов-шифровальщиков в РФ. Удалённый доступ должен идти только через VPN (WireGuard/IPsec/OpenVPN) желательно с 2FA."}, {"id": "q19", "cat": "DevOps / Виртуализация", "q": "Чем контейнер Docker отличается от виртуальной машины (ВМ)?", "a": "ВМ виртуализирует железо и запускает полноценную гостевую ОС со своим ядром (гигабайты ОЗУ, минуты старта). Контейнер использует общее ядро хостовой ОС Linux, изолируя процессы (namespaces) и ресурсы (cgroups) — занимает мегабайты и стартует за секунду."}, {"id": "q20", "cat": "DevOps / Виртуализация", "q": "Зачем нужен Reverse Proxy (Nginx) перед веб-приложением?", "a": "Nginx принимает внешние запросы на портах 80/443, выполняет терминацию SSL/TLS (HTTPS-сертификаты), раздаёт статику, балансирует нагрузку между бэкендами и маршрутизирует разные домены (site1.ru, site2.ru) на разные локальные порты одного сервера."}];
+
+const STORAGE_KEY = 'sysadmin_ios_prep_v1';
+let state = { done: {}, qaKnown: {}, theme: 'auto' };
+let currentFilter = 'all';
+let activeTab = 'roadmap';
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = Object.assign(state, JSON.parse(saved));
+  } catch(e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function applyTheme() {
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = state.theme === 'dark' || (state.theme === 'auto' && prefersDark);
+  document.body.classList.toggle('dark', isDark);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1700);
+}
+
+function copyText(txt) {
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.copyText) {
+    window.webkit.messageHandlers.copyText.postMessage(txt);
+    showToast('Скопировано в буфер');
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('Скопировано в буфер'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('Скопировано в буфер');
+  }
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderRoadmap() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const container = document.getElementById('roadmapList');
+  let html = '';
+
+  STAGES.forEach(stage => {
+    const filtered = stage.tasks.filter(t => {
+      const isDone = !!state.done[t.id];
+      if (currentFilter === 'todo' && isDone) return false;
+      if (currentFilter === 'done' && !isDone) return false;
+      if (!q) return true;
+      const hay = (t.text + ' ' + t.summary + ' ' + (t.commands||'') + ' ' + (t.theory||[]).join(' ') + ' ' + (t.deep||[]).join(' ')).toLowerCase();
+      return hay.includes(q);
+    });
+    if (!filtered.length) return;
+
+    const doneCount = stage.tasks.filter(t => state.done[t.id]).length;
+    html += `<div class="stage-group">
+      <div class="stage-head">
+        <div class="stage-title">${esc(stage.short)}: ${esc(stage.title)}</div>
+        <span class="stage-badge">${doneCount}/${stage.tasks.length}</span>
+      </div>
+      <div class="stage-card">`;
+
+    filtered.forEach(t => {
+      const isDone = !!state.done[t.id];
+      html += `<div class="task-row ${isDone ? 'is-done' : ''}" data-id="${t.id}">
+        <div class="chk ${isDone ? 'done' : ''}" data-toggle="${t.id}">${isDone ? '✓' : ''}</div>
+        <div class="task-info">
+          <div class="task-text">${esc(t.text)}</div>
+          <div class="task-sub">${esc(t.summary)}</div>
+        </div>
+        <div class="chev">›</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  container.innerHTML = html || '<div style="text-align:center;color:var(--text-2);padding:40px 10px;">Ничего не найдено</div>';
+}
+
+function openTaskSheet(taskId) {
+  let task = null;
+  STAGES.forEach(s => s.tasks.forEach(t => { if (t.id === taskId) task = t; }));
+  if (!task) return;
+
+  const isDone = !!state.done[task.id];
+  document.getElementById('sheetTitle').textContent = task.text;
+
+  let body = `<p style="font-size:14px;color:var(--text-2);padding:0 2px;">${esc(task.summary)}</p>`;
+
+  if (task.theory && task.theory.length) {
+    body += `<div class="block"><div class="block-h blue">📘 Базовая теория</div><ul>` +
+      task.theory.map(x => `<li>${esc(x)}</li>`).join('') + `</ul></div>`;
+  }
+
+  if (task.deep && task.deep.length) {
+    body += `<div class="block"><div class="block-h purple">🧠 Углублённая теория (как работает под капотом)</div><ul>` +
+      task.deep.map(x => `<li>${esc(x)}</li>`).join('') + `</ul></div>`;
+  }
+
+  if (task.example) {
+    body += `<div class="block"><div class="block-h green">💼 Реальный кейс из практики (РФ)</div><p>${esc(task.example)}</p></div>`;
+  }
+
+  if (task.commands) {
+    body += `<div class="block">
+      <div class="block-h blue"><span>⌨️ Команды и конфиги</span><button class="copy-btn" id="copyCmdBtn">Копировать</button></div>
+      <div class="code-box">${esc(task.commands.trim())}</div>
+    </div>`;
+  }
+
+  if (task.tips) {
+    body += `<div class="block"><div class="block-h orange">🎯 На собеседовании и типовые ошибки</div><p>${esc(task.tips)}</p></div>`;
+  }
+
+  body += `<button class="primary-btn ${isDone ? 'done-state' : ''}" id="sheetToggleBtn">${isDone ? '✓ Тема изучена (снять отметку)' : 'Отметить тему как изученную'}</button>`;
+
+  document.getElementById('sheetBody').innerHTML = body;
+  document.getElementById('sheetBackdrop').classList.add('open');
+
+  const copyBtn = document.getElementById('copyCmdBtn');
+  if (copyBtn) copyBtn.onclick = () => copyText(task.commands.trim());
+
+  document.getElementById('sheetToggleBtn').onclick = () => {
+    state.done[task.id] = !state.done[task.id];
+    saveState();
+    renderRoadmap();
+    renderProgress();
+    openTaskSheet(task.id);
+  };
+}
+
+function renderCheats() {
+  const q = document.getElementById('cheatSearch').value.trim().toLowerCase();
+  const container = document.getElementById('cheatList');
+  let html = '';
+
+  STAGES.forEach(s => {
+    s.tasks.forEach(t => {
+      if (!t.commands) return;
+      if (q && !(t.text + ' ' + t.commands).toLowerCase().includes(q)) return;
+      html += `<div class="block" style="margin-bottom:12px;">
+        <div class="block-h blue">
+          <span style="text-transform:none;font-size:13.5px;color:var(--text);">${esc(t.text)}</span>
+        </div>
+        <div class="code-box" style="margin-bottom:8px;">${esc(t.commands.trim())}</div>
+        <button class="copy-btn" data-copy-id="${t.id}">📋 Копировать команды</button>
+      </div>`;
+    });
+  });
+
+  container.innerHTML = html || '<div style="text-align:center;color:var(--text-2);padding:40px;">Команды не найдены</div>';
+}
+
+function renderInterview() {
+  const knownCount = INTERVIEW_QA.filter(x => state.qaKnown[x.id]).length;
+  const pct = Math.round((knownCount / INTERVIEW_QA.length) * 100);
+  document.getElementById('qaStatsText').textContent = `${knownCount} из ${INTERVIEW_QA.length} вопросов освоено`;
+  document.getElementById('qaPct').textContent = pct + '%';
+  document.getElementById('qaBar').style.width = pct + '%';
+
+  const container = document.getElementById('qaList');
+  container.innerHTML = INTERVIEW_QA.map(item => {
+    const known = !!state.qaKnown[item.id];
+    return `<div class="qa-card">
+      <div class="qa-meta">
+        <span class="qa-cat">${esc(item.cat)}</span>
+        <span style="font-size:12px;font-weight:700;color:${known ? 'var(--green)' : 'var(--text-2)'};">${known ? '✓ Знаю' : 'На повторение'}</span>
+      </div>
+      <div class="qa-q">${esc(item.q)}</div>
+      <div class="qa-a" id="ans_${item.id}">${esc(item.a)}</div>
+      <div class="qa-actions">
+        <button style="background:var(--accent-soft);color:var(--accent);" onclick="document.getElementById('ans_${item.id}').classList.toggle('show')">Показать ответ</button>
+        <button style="background:${known ? 'var(--green-soft)' : 'var(--card-2)'};color:${known ? 'var(--green)' : 'var(--text)'};" onclick="toggleQa('${item.id}')">${known ? 'Снять ✓' : 'Отметить «Знаю»'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.toggleQa = function(id) {
+  state.qaKnown[id] = !state.qaKnown[id];
+  saveState();
+  renderInterview();
+};
+
+function renderProgress() {
+  let total = 0, done = 0;
+  let stageHtml = '';
+  STAGES.forEach(s => {
+    const sTotal = s.tasks.length;
+    const sDone = s.tasks.filter(t => state.done[t.id]).length;
+    total += sTotal; done += sDone;
+    const sp = Math.round((sDone / sTotal) * 100);
+    stageHtml += `<div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+        <span style="font-weight:600;">${esc(s.short)}: ${esc(s.title)}</span>
+        <span style="color:var(--text-2);font-weight:700;">${sDone}/${sTotal}</span>
+      </div>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${sp}%;background:${sp===100?'var(--green)':'var(--accent)'};"></div></div>
+    </div>`;
+  });
+
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('totalStatsText').textContent = `${done} из ${total} тем изучено`;
+  document.getElementById('totalPct').textContent = pct + '%';
+  document.getElementById('totalBar').style.width = pct + '%';
+  document.getElementById('stageStats').innerHTML = stageHtml;
+}
+
+// Events
+document.getElementById('roadmapList').addEventListener('click', e => {
+  const tog = e.target.closest('[data-toggle]');
+  if (tog) {
+    e.stopPropagation();
+    const id = tog.dataset.toggle;
+    state.done[id] = !state.done[id];
+    saveState();
+    renderRoadmap();
+    renderProgress();
+    return;
+  }
+  const row = e.target.closest('.task-row');
+  if (row) openTaskSheet(row.dataset.id);
+});
+
+document.getElementById('cheatList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-copy-id]');
+  if (!btn) return;
+  const id = btn.dataset.copyId;
+  STAGES.forEach(s => s.tasks.forEach(t => { if (t.id === id) copyText(t.commands.trim()); }));
+});
+
+document.getElementById('sheetClose').onclick = () => document.getElementById('sheetBackdrop').classList.remove('open');
+document.getElementById('sheetBackdrop').onclick = e => { if (e.target.id === 'sheetBackdrop') e.target.classList.remove('open'); };
+
+document.getElementById('searchInput').addEventListener('input', renderRoadmap);
+document.getElementById('cheatSearch').addEventListener('input', renderCheats);
+
+document.getElementById('filterControl').addEventListener('click', e => {
+  const btn = e.target.closest('.seg-btn');
+  if (!btn) return;
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = btn.dataset.filter;
+  renderRoadmap();
+});
+
+const TAB_TITLES = {
+  roadmap: ['Дорожная карта', '44 темы · Junior SysAdmin (РФ)'],
+  cheats: ['Шпаргалки', 'Команды Windows, Linux, AD, 1С'],
+  interview: ['Собеседование', '20 реальных вопросов и ответов'],
+  progress: ['Прогресс', 'Статистика и бэкап данных']
+};
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['roadmap','cheats','interview','progress'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab);
+    });
+    document.getElementById('pageTitle').textContent = TAB_TITLES[activeTab][0];
+    document.getElementById('pageSub').textContent = TAB_TITLES[activeTab][1];
+    document.querySelector('.content').scrollTop = 0;
+  };
+});
+
+document.getElementById('themeBtn').onclick = () => {
+  const isDark = document.body.classList.contains('dark');
+  state.theme = isDark ? 'light' : 'dark';
+  saveState();
+  applyTheme();
+};
+
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sysadmin_ios_progress.json';
+  a.click();
+  showToast('Файл прогресса сохранён');
+};
+
+document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      state = Object.assign(state, JSON.parse(reader.result));
+      saveState();
+      applyTheme(); renderRoadmap(); renderInterview(); renderProgress();
+      showToast('Прогресс восстановлен');
+    } catch(err) { showToast('Ошибка файла JSON'); }
+  };
+  reader.readAsText(file);
+};
+
+document.getElementById('resetBtn').onclick = () => {
+  if (confirm('Сбросить весь прогресс по темам и собеседованию?')) {
+    state.done = {}; state.qaKnown = {};
+    saveState();
+    renderRoadmap(); renderInterview(); renderProgress();
+    showToast('Прогресс сброшен');
+  }
+};
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+loadState();
+applyTheme();
+renderRoadmap();
+renderCheats();
+renderInterview();
+renderProgress();
+</script>
+</body>
+</html>
